@@ -3794,7 +3794,7 @@ function renderDashTables() {
   document.getElementById('sumXuatCnt').textContent = fmtNum(sX.list.length);
   document.getElementById('dashSumNhapBody').innerHTML = sN.list.length
     ? sN.list.map(x => { const fav = isFavVatTuByName(x.ten); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
-        <td class="wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>`
+        <td class="wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
         <td>${escHtml(x.dvt)}</td>
         <td class="num" style="color:var(--primary); font-weight:800;">${fmtNum(x.val)}</td>
         <td class="num" style="color:var(--muted);">${sN.total > 0 ? ((x.val / sN.total) * 100).toFixed(1) : '0'}%</td>
