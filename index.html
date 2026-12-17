@@ -1119,6 +1119,163 @@
     }
   }
 
+
+  /* =====================================================================
+     v5 MOBILE LAYOUT FIX: ZERO HORIZONTAL OVERFLOW, SAFE BOTTOM-NAV & MODALS
+     ===================================================================== */
+  html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  .topbar {
+    width: 100%;
+    max-width: 100vw;
+  }
+  .main, .view, .card, .chart-card, .table-wrap, .kpi-grid, .kpi-card,
+  .home-grid, .home-widgets-grid, .charts-grid, .summary-two-col,
+  .form-grid, .form-group, .ms-wrap, .ms-trigger, .card-header {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .card-title {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .input, select.input, textarea.input {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  }
+  .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-strip-row {
+    display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+    margin-bottom: 12px; width: 100%; max-width: 100%; min-width: 0;
+  }
+  .filter-strip-group {
+    min-width: 0; max-width: 100%;
+  }
+  .filter-toolbar-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    justify-content: space-between; margin-bottom: 12px;
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+  .filter-toolbar-left, .filter-toolbar-right {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    min-width: 0; max-width: 100%;
+  }
+  table.has-sticky-col th.ph-sticky-col,
+  table.has-sticky-col td.ph-sticky-col {
+    min-width: 88px !important;
+    max-width: 118px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Modal Flex & Safe-Area Guarantees */
+  .modal-header { flex-shrink: 0; }
+  .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .modal-footer { flex-shrink: 0; }
+
+  @media (max-width: 900px) {
+    .main {
+      width: 100%;
+      max-width: 100vw;
+      padding: 12px 10px calc(94px + max(14px, env(safe-area-inset-bottom)));
+    }
+    .bottom-nav {
+      width: 100%;
+      max-width: 100vw;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 4px max(14px, calc(6px + env(safe-area-inset-bottom)));
+      gap: 2px;
+    }
+    .bnav-item {
+      min-width: 0;
+      padding: 3px 1px;
+      gap: 2px;
+      line-height: 1.15;
+    }
+    .bnav-item svg { width: 19px; height: 19px; }
+    .bnav-pill { width: 38px; height: 25px; }
+    .bnav-item span {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 10.5px;
+    }
+    .mobile-fab {
+      bottom: calc(84px + max(14px, env(safe-area-inset-bottom)));
+    }
+    .toast-wrap {
+      bottom: calc(84px + max(14px, env(safe-area-inset-bottom)));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .filter-strip-group {
+      width: 100%;
+      max-width: 100%;
+    }
+    .filter-toolbar-left, .filter-toolbar-right {
+      width: 100%;
+      max-width: 100%;
+    }
+    .pill-bar {
+      width: 100%;
+      max-width: 100%;
+    }
+    .kpi-value {
+      font-size: clamp(15.5px, 4.3vw, 20px);
+      overflow-wrap: anywhere;
+    }
+    .modal-backdrop {
+      height: 100vh;
+      height: 100dvh;
+      padding: 0;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .modal, .modal.modal-lg, #modalVtPicker .modal {
+      width: 100%;
+      max-width: 100%;
+      max-height: 86vh;
+      max-height: 86dvh;
+      border-radius: 18px 18px 0 0;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 12px 15px;
+    }
+    .modal-body {
+      padding: 12px 15px;
+    }
+    .modal-footer {
+      padding: 11px 15px max(22px, calc(12px + env(safe-area-inset-bottom)));
+      background: var(--card);
+    }
+    .vtp-list {
+      max-height: 48dvh;
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -1362,16 +1519,16 @@
       </div>
 
       <!-- Quick Date Presets & Group Pills -->
-      <div style="display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:12px;">
-        <div class="grp-hideable">
+      <div class="filter-strip-row">
+        <div class="filter-strip-group grp-hideable">
           <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Nhóm vật tư</div>
           <div id="dashGroupPills" class="pill-bar"></div>
         </div>
-        <div>
+        <div class="filter-strip-group">
           <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Loại phiếu</div>
           <div id="dashTypePills" class="pill-bar"></div>
         </div>
-        <div>
+        <div class="filter-strip-group">
           <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Khoảng thời gian nhanh</div>
           <div id="dashDatePresetPills" class="pill-bar">
             <button type="button" class="pill-btn active" data-preset="all" onclick="setDashDatePreset('all')">Tất cả</button>
@@ -1714,11 +1871,13 @@
         </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <div class="filter-toolbar-row">
+        <div class="filter-toolbar-left">
           <div id="vtGroupPills" class="pill-bar grp-hideable"></div>
-          <button id="btnVtFavOnly" type="button" class="pill-btn" onclick="toggleVtFavFilter()">★ Hay dùng</button>
-          <button id="btnVtLowOnly" type="button" class="pill-btn" onclick="toggleVtLowFilter()">⚠ Hết / sắp hết</button>
+          <div class="pill-bar">
+            <button id="btnVtFavOnly" type="button" class="pill-btn" onclick="toggleVtFavFilter()">★ Hay dùng</button>
+            <button id="btnVtLowOnly" type="button" class="pill-btn" onclick="toggleVtLowFilter()">⚠ Hết / sắp hết</button>
+          </div>
         </div>
         <input id="vtSearch" class="input" style="width:260px;" placeholder="Tìm mã, tên vật tư, ĐVT..." oninput="renderVatTuView()">
       </div>
@@ -1762,12 +1921,12 @@
         </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <div class="filter-toolbar-row">
+        <div class="filter-toolbar-left">
           <div id="phTypePills" class="pill-bar"></div>
           <div id="phGroupPills" class="pill-bar grp-hideable"></div>
         </div>
-        <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+        <div class="filter-toolbar-right">
           <input id="phFrom" type="date" class="input" style="width:142px;" onchange="state.phPage=1; renderPhieuView()">
           <input id="phTo" type="date" class="input" style="width:142px;" onchange="state.phPage=1; renderPhieuView()">
           <input id="phSearch" class="input" style="width:210px;" placeholder="Tìm mã phiếu, đơn vị, vật tư..." oninput="state.phPage=1; renderPhieuView()">
@@ -1776,10 +1935,10 @@
 
       <div id="phCardsWrap" class="mobile-cards"></div>
       <div id="phTableWrap" class="table-wrap" style="max-height:66vh;">
-        <table>
+        <table class="has-sticky-col">
           <thead>
             <tr>
-              <th>Mã phiếu</th>
+              <th class="sticky-col ph-sticky-col">Mã phiếu</th>
               <th>Loại phiếu</th>
               <th class="grp-hideable">Nhóm vật tư</th>
               <th>Ngày thực hiện</th>
@@ -2299,8 +2458,8 @@ const state = {
   phieuMap: {},
   activeView: 'home',
   listModes: {
-    vt: window.innerWidth <= 768 ? 'card' : 'table',
-    ph: window.innerWidth <= 768 ? 'card' : 'table'
+    vt: 'table',
+    ph: 'table'
   },
   // Dashboard filters (2-way cross-filtering)
   df: {
@@ -4249,6 +4408,8 @@ function renderVatTuView() {
 
   document.getElementById('vtTotalBadge').textContent = fmtNum(list.length);
   const isCard = state.listModes.vt === 'card';
+  document.getElementById('sw_vt_table')?.classList.toggle('active', !isCard);
+  document.getElementById('sw_vt_card')?.classList.toggle('active', isCard);
   document.getElementById('vtCardsWrap').style.display = isCard ? 'flex' : 'none';
   document.getElementById('vtTableWrap').style.display = isCard ? 'none' : 'block';
 
@@ -4521,6 +4682,8 @@ function renderPhieuView() {
   const pageRows = list.slice(start, start + state.phPageSize);
 
   const isCard = state.listModes.ph === 'card';
+  document.getElementById('sw_ph_table')?.classList.toggle('active', !isCard);
+  document.getElementById('sw_ph_card')?.classList.toggle('active', isCard);
   document.getElementById('phCardsWrap').style.display = isCard ? 'flex' : 'none';
   document.getElementById('phTableWrap').style.display = isCard ? 'none' : 'block';
 
@@ -4568,7 +4731,7 @@ function renderPhieuView() {
     } else {
       let html = '';
       Object.entries(byDate).forEach(([dk, items]) => {
-        html += `<tr class="group-row"><td colspan="10">📅 ${escHtml(dk)} <span class="tag tag-blue" style="margin-left:6px;">${items.length} phiếu</span></td></tr>`;
+        html += `<tr class="group-row"><td colspan="10"><span class="sticky-grp-lbl">📅 ${escHtml(dk)} <span class="tag tag-blue">${items.length} phiếu</span></span></td></tr>`;
         items.forEach(p => {
           const lines = ctByPh[p.id] || [];
           const sumQ = lines.reduce((s, x) => s + (p.loai_phieu === 'Nhập kho' ? x.so_luong_nhap : x.so_luong_xuat), 0);
@@ -4579,7 +4742,7 @@ function renderPhieuView() {
             ? `<a href="${escHtml(p.file_chung_tu)}" target="_blank" rel="noopener" class="tag tag-teal" style="text-decoration:none;">📎 Xem tệp</a>`
             : '';
           html += `<tr>
-            <td><a href="javascript:void(0)" style="font-weight:800; color:var(--primary);" onclick="openVoucherView('${escHtml(p.id)}')">${escHtml(p.ma_phieu || p.id)}</a></td>
+            <td class="sticky-col ph-sticky-col"><a href="javascript:void(0)" style="font-weight:800; color:var(--primary);" onclick="openVoucherView('${escHtml(p.id)}')">${escHtml(p.ma_phieu || p.id)}</a></td>
             <td>${getTypeBadgeHtml(p.loai_phieu)}</td>
             <td class="grp-hideable">${getGroupBadgeHtml(p.nhom_vat_tu)}</td>
             <td>${fmtDateVN(p.ngay_thuc_hien)}</td>
