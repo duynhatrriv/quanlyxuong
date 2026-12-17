@@ -468,7 +468,7 @@
   }
   .toggle-pill input { width: 15px; height: 15px; accent-color: var(--teal); cursor: pointer; }
   .charts-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 15px; margin-bottom: 16px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 16px;
   }
   @media (min-width: 1180px) { .chart-card.chart-wide { grid-column: span 2; } }
   .chart-card {
@@ -500,18 +500,30 @@
   .chart-clear-chip:hover { background: var(--red-light); border-color: var(--red); color: var(--red); }
 
   .chart-readout {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; min-height: 34px;
-    padding: 6px 10px; margin-bottom: 8px; border-radius: 9px;
-    background: var(--bg); border: 1px dashed var(--border); color: var(--muted); font-size: 12px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-height: 40px;
+    padding: 7px 11px; margin-bottom: 9px; border-radius: 10px;
+    background: var(--bg); border: 1px dashed var(--border); color: var(--muted);
+    font-size: 12.5px; line-height: 1.3;
   }
   .chart-readout.active {
     background: var(--teal-light); border: 1px solid var(--teal); color: var(--text);
   }
-  .cro-title { font-weight: 800; display: inline-flex; align-items: center; gap: 6px; padding-right: 8px; border-right: 1px solid rgba(148,163,184,0.35); }
-  .cro-dot { width: 8px; height: 8px; border-radius: 50%; }
-  .cro-item { display: inline-flex; gap: 4px; white-space: nowrap; }
-  .cro-item span { color: var(--muted); font-size: 11px; font-weight: 600; }
-  .cro-item b { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cro-title {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+    line-height: 1.3; padding-right: 10px; border-right: 1px solid rgba(148,163,184,0.4);
+    max-width: 100%;
+  }
+  .cro-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .cro-item {
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    line-height: 1.3; padding: 2px 8px; border-radius: 7px;
+    background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(13, 148, 136, 0.22);
+  }
+  body.dark-mode .cro-item {
+    background: rgba(15, 23, 42, 0.65); border-color: rgba(20, 184, 166, 0.3);
+  }
+  .cro-item span { color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .cro-item b { font-size: 12.5px; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
   .chart-box { position: relative; height: 310px; width: 100%; }
   .chart-card.chart-wide .chart-box { height: 295px; }
 
@@ -983,6 +995,40 @@
     .home-hero-actions .btn { flex: 1; justify-content: center; font-size: 12.5px; padding: 8.5px 10px; }
     #vtSearch, #phSearch, #dashCtSearch, #dashStockSearch { width: 100% !important; }
     #phFrom, #phTo { flex: 1; width: auto !important; min-width: 130px; }
+  }
+
+
+  /* v3: Section 3 Excel-like VAT_TU Quick Editor */
+  .admin-sub-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+    padding: 13px 14px; margin-top: 14px;
+  }
+  .admin-sub-title {
+    font-size: 13.5px; font-weight: 800; color: var(--text); margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .vt-quick-add-grid {
+    display: grid; grid-template-columns: 125px 125px minmax(200px, 2fr) 95px 105px 95px minmax(110px, 1fr) auto;
+    gap: 8px; align-items: end;
+  }
+  @media (max-width: 1180px) {
+    .vt-quick-add-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  }
+  .excel-edit-table td { padding: 5px 6px; vertical-align: middle; }
+  .excel-edit-table .cell-inp {
+    width: 100%; padding: 5px 7px; border: 1px solid transparent; border-radius: 6px;
+    background: transparent; color: var(--text); font-size: 13px; outline: none;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .excel-edit-table .cell-inp:hover { border-color: var(--border); background: var(--card); }
+  .excel-edit-table .cell-inp:focus { border-color: var(--teal); background: var(--card); box-shadow: 0 0 0 2px rgba(13,148,136,0.16); }
+  .excel-edit-table .cell-inp.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .excel-edit-table tr.row-dirty td { background: rgba(245, 158, 11, 0.12) !important; }
+  .cd-group-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px;
+  }
+  .cd-group-lbl {
+    font-size: 11.5px; font-weight: 800; color: var(--muted); min-width: 112px; text-transform: uppercase;
   }
 
 </style>
@@ -1680,17 +1726,92 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">3. Danh mục dùng chung (Nhóm vật tư &amp; Đơn vị tính)</div>
+        <div class="card-title">3. Danh mục dùng chung &amp; Thông số Vật tư (như bảng Excel)</div>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <select id="cdType" class="input" style="width:170px;">
+
+      <!-- 3A. Danh mục dùng chung: Nhóm vật tư, Đơn vị tính, Đơn vị cung cấp -->
+      <div style="font-size:13px; font-weight:800; color:var(--text); margin-bottom:8px;">3A. Nhóm vật tư, Đơn vị tính &amp; Đơn vị cung cấp / Nhận hàng</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:11px;">
+        <select id="cdType" class="input" style="width:210px;">
           <option value="Nhóm vật tư">Nhóm vật tư</option>
           <option value="Đơn vị tính">Đơn vị tính</option>
+          <option value="Đơn vị cung cấp">Đơn vị cung cấp / Nhận</option>
         </select>
-        <input id="cdValue" class="input" style="flex:1; min-width:180px;" placeholder="Nhập giá trị mới (VD: Thùng, Chai, Phụ gia...)">
+        <input id="cdValue" class="input" style="flex:1; min-width:200px;" placeholder="Nhập giá trị mới (VD: Thùng, Chai, Phụ gia, Cty CS Đồng Nai...)" onkeydown="if(event.key==='Enter') addSettingItem()">
         <button type="button" class="btn btn-teal" onclick="addSettingItem()">+ Thêm danh mục</button>
       </div>
-      <div id="settingsListWrap" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      <div id="settingsListWrap"></div>
+
+      <!-- 3B. Thêm & Chỉnh sửa nhanh thông số Vật tư (đủ cột như sheet VAT_TU trong Excel) -->
+      <div class="admin-sub-box">
+        <div class="admin-sub-title">
+          <span>3B. Thêm mới &amp; Chỉnh sửa thông số Vật tư (<code>id</code>, <code>nhom_vat_tu</code>, <code>ten_vat_tu</code>, <code>don_vi_tinh</code>, <code>ton_kho_dau_ky</code>)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button id="btnAdminSaveAllVt" type="button" class="btn btn-teal btn-sm" style="display:none;" onclick="saveAllDirtyAdminVt()">💾 Lưu thay đổi (0)</button>
+            <button type="button" class="btn btn-purple btn-sm" onclick="exportVatTuExcel()">Xuất Excel VAT_TU</button>
+          </div>
+        </div>
+
+        <!-- Thanh thêm nhanh vật tư đủ thông số như bảng Excel -->
+        <div class="vt-quick-add-grid" style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed var(--border);">
+          <div class="form-group">
+            <label>Mã VT (id) *</label>
+            <input id="qa_id" class="input" placeholder="VD: CPNutri500g...">
+          </div>
+          <div class="form-group">
+            <label>Nhóm vật tư *</label>
+            <select id="qa_nhom" class="input"></select>
+          </div>
+          <div class="form-group">
+            <label>Tên vật tư *</label>
+            <input id="qa_ten" class="input" placeholder="Nhập tên đầy đủ vật tư / sản phẩm...">
+          </div>
+          <div class="form-group">
+            <label>Đơn vị tính *</label>
+            <select id="qa_dvt" class="input"></select>
+          </div>
+          <div class="form-group">
+            <label>Tồn đầu kỳ</label>
+            <input id="qa_dauky" type="number" step="any" class="input" value="0">
+          </div>
+          <div class="form-group">
+            <label>Tồn tối thiểu</label>
+            <input id="qa_min" type="number" step="any" class="input" placeholder="Tùy chọn">
+          </div>
+          <div class="form-group">
+            <label>Ghi chú</label>
+            <input id="qa_ghichu" class="input" placeholder="Ghi chú...">
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; padding-bottom:1px;">
+            <label class="toggle-pill" title="Ghim nổi bật khi chọn vật tư"><input type="checkbox" id="qa_fav"> ★ Sao</label>
+            <button id="btnQuickAddVt" type="button" class="btn btn-teal" onclick="quickAddAdminVatTu()">+ Thêm vật tư</button>
+          </div>
+        </div>
+
+        <!-- Bộ lọc + Bảng sửa trực tiếp giống Excel -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:9px;">
+          <div id="adminVtGrpPills" class="pill-bar"></div>
+          <input id="adminVtSearch" class="input" style="width:260px;" placeholder="Tìm mã id, tên vật tư để sửa nhanh..." oninput="renderAdminVatTuTable()">
+        </div>
+        <div class="table-wrap" style="max-height:420px;">
+          <table class="excel-edit-table">
+            <thead>
+              <tr>
+                <th style="width:36px; text-align:center;">★</th>
+                <th style="min-width:130px;">id (Mã VT)</th>
+                <th style="min-width:125px;">nhom_vat_tu</th>
+                <th style="min-width:250px;">ten_vat_tu</th>
+                <th style="min-width:90px;">don_vi_tinh</th>
+                <th class="num" style="min-width:110px;">ton_kho_dau_ky</th>
+                <th class="num" style="min-width:105px;">ton_toi_thieu</th>
+                <th style="min-width:135px;">ghi_chu</th>
+                <th style="width:110px;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="adminVtTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -2273,6 +2394,7 @@ function getUnitNames() {
 
 function getPartnerNames() {
   const set = new Set();
+  state.settings.filter(s => s.loai_danh_muc === 'Đơn vị cung cấp').forEach(s => { if (s.gia_tri) set.add(s.gia_tri); });
   state.phieu.forEach(p => { if (p.don_vi_cung_cap) set.add(p.don_vi_cung_cap); });
   state.ct.forEach(c => { if (c.don_vi_cung_cap) set.add(c.don_vi_cung_cap); });
   return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
@@ -2334,6 +2456,7 @@ async function toggleFavVatTu(vtId, ev = null) {
   refreshAllVoucherLineButtons();
   if (state.activeView === 'vattu') renderVatTuView();
   if (state.activeView === 'dashboard') renderDashFilterControls();
+  if (state.activeView === 'users') renderAdminVatTuTable();
 
   // If Admin, persist shared favorites to Supabase cai_dat_chung so all team members see them
   if (isAdmin() && cloud.client) {
@@ -3235,9 +3358,13 @@ const barValuePlugin = {
     const opt = chart.options.plugins?.barValues;
     if (!opt || !opt.enabled) return;
     const { ctx } = chart;
+    const th = getChartTheme();
     ctx.save();
     ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.fillStyle = getChartTheme().label;
+    ctx.fillStyle = th.label;
+    ctx.strokeStyle = th.bg;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
     if (opt.mode === 'hbar') {
       const ds = chart.data.datasets[0];
       const meta = chart.getDatasetMeta(0);
@@ -3245,7 +3372,9 @@ const barValuePlugin = {
       meta.data.forEach((bar, i) => {
         const val = ds.data[i];
         if (!val) return;
-        ctx.fillText(fmtNum(val), bar.x + 6, bar.y);
+        const txt = fmtNum(val);
+        ctx.strokeText(txt, bar.x + 6, bar.y);
+        ctx.fillText(txt, bar.x + 6, bar.y);
       });
     } else if (opt.mode === 'vbar') {
       const ds = chart.data.datasets[0];
@@ -3258,7 +3387,8 @@ const barValuePlugin = {
         const txt = fmtBarShort(val);
         const tw = ctx.measureText(txt).width;
         const leftX = bar.x - tw / 2;
-        if (leftX < lastRightX + 4) return; // Anti-overlap guard: never smash two labels together
+        if (leftX < lastRightX + 4) return;
+        ctx.strokeText(txt, bar.x, bar.y - 4);
         ctx.fillText(txt, bar.x, bar.y - 4);
         lastRightX = bar.x + tw / 2;
       });
@@ -3269,39 +3399,47 @@ const barValuePlugin = {
 
 const dailyAvgLinePlugin = {
   id: 'dailyAvgLinePlugin',
-  afterDatasetsDraw(chart) {
+  beforeDatasetsDraw(chart) {
     const cfg = chart.options.plugins?.dailyAvg;
     if (!cfg || !cfg.value || cfg.value <= 0) return;
     const yScale = chart.scales.y;
-    const { left, right, top } = chart.chartArea;
+    const { left, right, top, bottom } = chart.chartArea;
     const yPos = yScale.getPixelForValue(cfg.value);
-    if (yPos < top + 12) return;
+    if (yPos < top + 4 || yPos > bottom - 4) return;
     const { ctx } = chart;
     ctx.save();
     ctx.strokeStyle = cfg.color || '#0284c7';
+    ctx.globalAlpha = 0.55;
     ctx.lineWidth = 1.4;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
     ctx.moveTo(left, yPos);
     ctx.lineTo(right, yPos);
     ctx.stroke();
-    ctx.setLineDash([]);
-    const lbl = `TB: ${fmtBarShort(cfg.value)}/ngày`;
-    ctx.font = '700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    const tw = ctx.measureText(lbl).width + 10;
-    const bx = right - tw - 4;
-    const by = Math.max(top + 2, yPos - 18);
-    ctx.fillStyle = isDarkMode() ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+    ctx.restore();
+  },
+  afterDatasetsDraw(chart) {
+    const cfg = chart.options.plugins?.dailyAvg;
+    if (!cfg || !cfg.value || cfg.value <= 0) return;
+    const { right, top } = chart.chartArea;
+    const { ctx } = chart;
+    ctx.save();
+    const lbl = `--- TB: ${fmtBarShort(cfg.value)}/ngày`;
+    ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const tw = ctx.measureText(lbl).width + 12;
+    const bx = right - tw - 2;
+    const by = Math.max(2, top - 20);
+    ctx.fillStyle = isDarkMode() ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.94)';
     ctx.strokeStyle = cfg.color || '#0284c7';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(bx, by, tw, 16, 5);
+    ctx.roundRect(bx, by, tw, 17, 6);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = cfg.color || '#0284c7';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(lbl, bx + tw / 2, by + 8.5);
+    ctx.fillText(lbl, bx + tw / 2, by + 9);
     ctx.restore();
   }
 };
@@ -3397,7 +3535,7 @@ function renderAllCharts() {
         ? `${items.length} ngày có ${labelName.toLowerCase()} • Tổng ${fmtNum(totalVal)} • TB ${fmtNum(avgVal)}/ngày`
         : `Không có phát sinh ${labelName.toLowerCase()} trong phạm vi lọc`;
     }
-    const idleMsg = `👆 Chạm cột ngày để xem chi tiết ${labelName} • Nhấp để lọc chéo ngày đó`;
+    const idleMsg = `👆 Rà hoặc chạm cột ngày để xem chi tiết • Nhấp để lọc chéo`;
     setReadout(canvasId, idleMsg);
     setupChartScroll(canvasId, items.length, mob ? 46 : 44);
 
@@ -3423,7 +3561,7 @@ function renderAllCharts() {
         plugins: [bgFillPlugin, barValuePlugin, dailyAvgLinePlugin],
         options: {
           responsive: true, maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
+          layout: { padding: { top: 24 } },
           onHover: (e, els) => { if (e.native?.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
           onClick: (e, els) => { if (els.length) toggleCrossFilter('ngay', items[els[0].index].key, e.native); },
           plugins: {
@@ -3484,7 +3622,7 @@ function renderAllCharts() {
     if (subEl) subEl.textContent = allItems.length
       ? `Top ${items.length}/${allItems.length} mặt hàng • Tổng ${fmtNum(grandTotal)}`
       : 'Không có giao dịch phát sinh';
-    const idleMsg = `👆 Chạm thanh vật tư để xem số liệu • Nhấp để lọc chéo toàn bộ bảng & biểu đồ`;
+    const idleMsg = `👆 Rà hoặc chạm thanh vật tư để xem chi tiết • Nhấp để lọc chéo`;
     setReadout(canvasId, idleMsg);
 
     mountChart(canvasId, (ctx, isBig, cid) => {
@@ -3532,7 +3670,7 @@ function renderAllCharts() {
               grid: { display: false },
               ticks: {
                 color: th.tick, font: { size: mob ? 10 : 11, weight: '600' },
-                callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 42 : (mob ? 18 : 26)); }
+                callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 36)); }
               }
             }
           }
@@ -3562,7 +3700,7 @@ function renderAllCharts() {
   document.getElementById('sub_cDonVi').textContent = dvAll.length
     ? `Top ${dvItems.length}/${dvAll.length} đơn vị / khách hàng`
     : 'Không có dữ liệu đơn vị';
-  setReadout('cDonVi', '👆 Nhấp vào thanh đơn vị để lọc toàn bộ phiếu & vật tư của đơn vị đó');
+  setReadout('cDonVi', '👆 Rà hoặc chạm thanh đơn vị để xem chi tiết • Nhấp để lọc chéo');
   mountChart('cDonVi', (ctx, isBig, cid) => {
     const hasSel = selDV.length > 0;
     return {
@@ -3595,7 +3733,7 @@ function renderAllCharts() {
             enabled: false,
             external({ tooltip }) {
               if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
-                setReadout(cid, '👆 Nhấp vào thanh đơn vị để lọc toàn bộ phiếu & vật tư của đơn vị đó');
+                setReadout(cid, '👆 Rà hoặc chạm thanh đơn vị để xem chi tiết • Nhấp để lọc chéo');
                 return;
               }
               const it = dvItems[tooltip.dataPoints[0].dataIndex];
@@ -3609,7 +3747,7 @@ function renderAllCharts() {
         },
         scales: {
           x: { stacked: true, beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
-          y: { stacked: true, grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 32 : 20); } } }
+          y: { stacked: true, grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 36 : (mob ? 18 : 26)); } } }
         }
       }
     };
@@ -3680,7 +3818,7 @@ function renderAllCharts() {
       return v.ton_kho_hien_tai > 0;
     }).sort((a, b) => b.ton_kho_hien_tai - a.ton_kho_hien_tai).slice(0, 14);
     document.getElementById('sub_cTonKho').textContent = `Top ${stList.length} mặt hàng có tồn kho cao nhất`;
-    setReadout('cTonKho', '👆 Nhấp thanh vật tư để lọc chéo lịch sử xuất/nhập của mặt hàng đó');
+    setReadout('cTonKho', '👆 Rà hoặc chạm thanh vật tư để xem tồn kho • Nhấp để lọc chéo');
     mountChart('cTonKho', (ctx, isBig, cid) => {
       const hasSel = selVT5.length > 0;
       const g = ctx.createLinearGradient(0, 0, ctx.canvas.clientWidth || 400, 0);
@@ -3709,7 +3847,7 @@ function renderAllCharts() {
               enabled: false,
               external({ tooltip }) {
                 if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
-                  setReadout(cid, '👆 Nhấp thanh vật tư để lọc chéo lịch sử xuất/nhập của mặt hàng đó');
+                  setReadout(cid, '👆 Rà hoặc chạm thanh vật tư để xem tồn kho • Nhấp để lọc chéo');
                   return;
                 }
                 const v = stList[tooltip.dataPoints[0].dataIndex];
@@ -3722,7 +3860,7 @@ function renderAllCharts() {
           },
           scales: {
             x: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
-            y: { grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 42 : (mob ? 18 : 26)); } } }
+            y: { grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 36)); } } }
           }
         }
       };
@@ -5032,17 +5170,235 @@ async function deleteMemberUser(uid, email) {
   }
 }
 
-/* ---------- DANH MỤC DÙNG CHUNG (CAI_DAT_CHUNG) ---------- */
+/* ---------- DANH MỤC DÙNG CHUNG (3A) & QUẢN LÝ NHANH VẬT TƯ NHƯ EXCEL (3B) ---------- */
+let _adminVtGroup = '';
+const _dirtyAdminVtIds = new Set();
+
 function renderSettingsList() {
   const wrap = document.getElementById('settingsListWrap');
   if (!wrap) return;
   const rows = state.settings.filter(s => s.loai_danh_muc !== 'Loại phiếu' && s.loai_danh_muc !== 'Hệ thống');
-  wrap.innerHTML = rows.map(s => `
-    <span class="perm-chk-pill">
-      <span style="color:var(--muted); font-size:11px;">${escHtml(s.loai_danh_muc)}:</span>
-      <b>${escHtml(s.gia_tri)}</b>
-      <button type="button" style="border:none; background:none; color:var(--red); font-weight:800; cursor:pointer; margin-left:3px;" onclick="deleteSettingItem('${escHtml(s.id)}')">×</button>
-    </span>`).join('');
+  const cats = ['Nhóm vật tư', 'Đơn vị tính', 'Đơn vị cung cấp'];
+  let html = '';
+  cats.forEach(cat => {
+    const items = rows.filter(r => r.loai_danh_muc === cat);
+    if (!items.length && cat === 'Đơn vị cung cấp') return;
+    html += `<div class="cd-group-row">
+      <span class="cd-group-lbl">${escHtml(cat)}:</span>
+      ${items.map(s => `<span class="perm-chk-pill">
+        <b>${escHtml(s.gia_tri)}</b>
+        <button type="button" style="border:none; background:none; color:var(--red); font-weight:800; cursor:pointer; margin-left:3px;" onclick="deleteSettingItem('${escHtml(s.id)}')">×</button>
+      </span>`).join('')}
+    </div>`;
+  });
+  wrap.innerHTML = html || '<span style="color:var(--muted); font-size:12.5px;">Chưa có mục danh mục nào.</span>';
+
+  // Populate Section 3B quick-add dropdowns & inline Excel table
+  const grps = getGroupNames();
+  const units = getUnitNames();
+  const qaNhom = document.getElementById('qa_nhom');
+  const qaDvt = document.getElementById('qa_dvt');
+  if (qaNhom) {
+    const prev = qaNhom.value;
+    qaNhom.innerHTML = grps.map(g => `<option value="${escHtml(g)}">${escHtml(g)}</option>`).join('');
+    if (prev && grps.includes(prev)) qaNhom.value = prev;
+  }
+  if (qaDvt) {
+    const prev = qaDvt.value;
+    qaDvt.innerHTML = units.map(u => `<option value="${escHtml(u)}">${escHtml(u)}</option>`).join('');
+    if (prev && units.includes(prev)) qaDvt.value = prev;
+  }
+  renderAdminVatTuTable();
+}
+
+function setAdminVtGroup(g) {
+  _adminVtGroup = (_adminVtGroup === g) ? '' : g;
+  renderAdminVatTuTable();
+}
+
+function updateDirtyAdminVtBtn() {
+  const btn = document.getElementById('btnAdminSaveAllVt');
+  if (!btn) return;
+  const n = _dirtyAdminVtIds.size;
+  btn.style.display = n > 0 ? 'inline-flex' : 'none';
+  btn.textContent = `💾 Lưu tất cả thay đổi (${n})`;
+}
+
+function markAdminVtDirty(el) {
+  const tr = el.closest('tr');
+  if (!tr) return;
+  const id = tr.dataset.vtid;
+  tr.classList.add('row-dirty');
+  if (id) _dirtyAdminVtIds.add(id);
+  updateDirtyAdminVtBtn();
+}
+
+function renderAdminVatTuTable() {
+  const tbody = document.getElementById('adminVtTableBody');
+  const pillWrap = document.getElementById('adminVtGrpPills');
+  if (!tbody) return;
+
+  const grps = getGroupNames();
+  const units = getUnitNames();
+  const grpCounts = {};
+  state.vatTu.forEach(v => { grpCounts[v.nhom_vat_tu] = (grpCounts[v.nhom_vat_tu] || 0) + 1; });
+
+  if (pillWrap) {
+    const gColor = g => g === 'Sản phẩm' ? 'p-blue' : (g === 'Bao bì' ? 'p-purple' : (g === 'Hóa chất' ? 'p-orange' : ''));
+    pillWrap.innerHTML =
+      `<button type="button" class="pill-btn ${!_adminVtGroup ? 'active' : ''}" onclick="setAdminVtGroup('')">Tất cả <span class="pill-cnt">${fmtNum(state.vatTu.length)}</span></button>` +
+      grps.map(g => `<button type="button" class="pill-btn ${_adminVtGroup === g ? 'active ' + gColor(g) : ''}" data-g="${escHtml(g)}" onclick="setAdminVtGroup(this.dataset.g)">${escHtml(g)} <span class="pill-cnt">${fmtNum(grpCounts[g] || 0)}</span></button>`).join('');
+  }
+
+  const q = toStr(document.getElementById('adminVtSearch')?.value).toLowerCase();
+  const list = state.vatTu.filter(v => {
+    if (_adminVtGroup && v.nhom_vat_tu !== _adminVtGroup) return false;
+    if (q && !`${v.id} ${v.ten_vat_tu} ${v.nhom_vat_tu} ${v.don_vi_tinh} ${v.ghi_chu}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => a.nhom_vat_tu.localeCompare(b.nhom_vat_tu, 'vi')
+    || ((isFavVatTu(b.id) ? 1 : 0) - (isFavVatTu(a.id) ? 1 : 0))
+    || a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi'));
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Chưa có vật tư nào trong nhóm này.</td></tr>';
+    updateDirtyAdminVtBtn();
+    return;
+  }
+
+  tbody.innerHTML = list.map(v => {
+    const fav = isFavVatTu(v.id);
+    const dirty = _dirtyAdminVtIds.has(v.id);
+    const rowGrps = grps.includes(v.nhom_vat_tu) ? grps : [v.nhom_vat_tu, ...grps];
+    const rowUnits = units.includes(v.don_vi_tinh) ? units : [v.don_vi_tinh, ...units];
+    return `<tr data-vtid="${escHtml(v.id)}" class="${fav ? 'vt-row-fav' : ''} ${dirty ? 'row-dirty' : ''}">
+      <td style="text-align:center;"><button type="button" class="vt-star-btn ${fav ? 'is-fav' : ''}" onclick="toggleFavVatTu('${escHtml(v.id)}', event)">${fav ? '★' : '☆'}</button></td>
+      <td style="font-size:12px; font-weight:700; color:var(--muted);">${escHtml(v.id)}</td>
+      <td><select class="cell-inp ed-nhom" onchange="markAdminVtDirty(this)">${rowGrps.map(g => `<option value="${escHtml(g)}" ${g === v.nhom_vat_tu ? 'selected' : ''}>${escHtml(g)}</option>`).join('')}</select></td>
+      <td><input type="text" class="cell-inp ed-ten ${fav ? 'vt-name-fav' : ''}" value="${escHtml(v.ten_vat_tu)}" oninput="markAdminVtDirty(this)"></td>
+      <td><select class="cell-inp ed-dvt" onchange="markAdminVtDirty(this)">${rowUnits.map(u => `<option value="${escHtml(u)}" ${u === v.don_vi_tinh ? 'selected' : ''}>${escHtml(u)}</option>`).join('')}</select></td>
+      <td><input type="number" step="any" class="cell-inp num ed-dauky" value="${v.ton_kho_dau_ky ?? 0}" oninput="markAdminVtDirty(this)"></td>
+      <td><input type="number" step="any" class="cell-inp num ed-min" value="${v.ton_kho_toi_thieu ?? ''}" placeholder="—" oninput="markAdminVtDirty(this)"></td>
+      <td><input type="text" class="cell-inp ed-ghichu" value="${escHtml(v.ghi_chu || '')}" placeholder="..." oninput="markAdminVtDirty(this)"></td>
+      <td style="display:flex; gap:4px; align-items:center;">
+        <button type="button" class="btn btn-teal btn-sm" onclick="saveOneAdminVtRow(this)">Lưu</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteVatTu('${escHtml(v.id)}')">Xóa</button>
+      </td>
+    </tr>`;
+  }).join('');
+  updateDirtyAdminVtBtn();
+}
+
+async function quickAddAdminVatTu() {
+  if (!isAdmin()) return;
+  const id = toStr(document.getElementById('qa_id').value);
+  const nhom = toStr(document.getElementById('qa_nhom').value);
+  const ten = toStr(document.getElementById('qa_ten').value);
+  const dvt = toStr(document.getElementById('qa_dvt').value);
+  const dauKy = toNum(document.getElementById('qa_dauky').value) ?? 0;
+  const minVal = toNum(document.getElementById('qa_min').value);
+  const ghiChu = toStr(document.getElementById('qa_ghichu').value);
+  const wantFav = document.getElementById('qa_fav').checked;
+
+  if (!id || !nhom || !ten || !dvt) {
+    showToast('Vui lòng nhập đầy đủ Mã VT (id), Nhóm vật tư, Tên vật tư và ĐVT.', 'error');
+    return;
+  }
+  if (state.vtMap[id]) {
+    showToast(`Mã vật tư "${id}" đã tồn tại trong bảng!`, 'error');
+    return;
+  }
+
+  const btn = document.getElementById('btnQuickAddVt');
+  btn.disabled = true;
+  try {
+    const author = toStr(cloud.perm?.display_name) || cloud.user?.email || 'Admin';
+    const { error } = await cloud.client.from('vat_tu').insert({
+      id, nhom_vat_tu: nhom, ten_vat_tu: ten, don_vi_tinh: dvt,
+      ton_kho_dau_ky: dauKy, ton_kho_toi_thieu: minVal, ghi_chu: ghiChu,
+      ngay_tao: new Date().toISOString(), nguoi_tao: author, updated_by: author
+    });
+    if (error) throw error;
+
+    if (wantFav) {
+      state.favVtIds.add(id);
+      const arr = [...state.favVtIds];
+      try { localStorage.setItem(LS_FAV_VT, JSON.stringify(arr)); } catch (_) {}
+      await cloud.client.from('cai_dat_chung').upsert({
+        id: 'FAV_VT_LIST', loai_danh_muc: 'Hệ thống', gia_tri: JSON.stringify(arr)
+      }, { onConflict: 'id' });
+    }
+
+    document.getElementById('qa_id').value = '';
+    document.getElementById('qa_ten').value = '';
+    document.getElementById('qa_dauky').value = '0';
+    document.getElementById('qa_min').value = '';
+    document.getElementById('qa_ghichu').value = '';
+    document.getElementById('qa_fav').checked = false;
+    await loadAllDataFromCloud(false);
+    showToast(`Đã thêm vật tư "${ten}" (${id}) vào danh mục!`, 'success');
+  } catch (err) {
+    showToast('Lỗi thêm vật tư: ' + (err.message || err), 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function readAdminVtRowPayload(tr) {
+  const id = tr.dataset.vtid;
+  const author = toStr(cloud.perm?.display_name) || cloud.user?.email || 'Admin';
+  return {
+    id,
+    nhom_vat_tu: toStr(tr.querySelector('.ed-nhom')?.value),
+    ten_vat_tu: toStr(tr.querySelector('.ed-ten')?.value),
+    don_vi_tinh: toStr(tr.querySelector('.ed-dvt')?.value),
+    ton_kho_dau_ky: toNum(tr.querySelector('.ed-dauky')?.value) ?? 0,
+    ton_kho_toi_thieu: toNum(tr.querySelector('.ed-min')?.value),
+    ghi_chu: toStr(tr.querySelector('.ed-ghichu')?.value),
+    updated_by: author
+  };
+}
+
+async function saveOneAdminVtRow(btnEl) {
+  if (!isAdmin()) return;
+  const tr = btnEl.closest('tr');
+  if (!tr) return;
+  const payload = readAdminVtRowPayload(tr);
+  if (!payload.ten_vat_tu) { showToast('Tên vật tư không được để trống.', 'error'); return; }
+  btnEl.disabled = true;
+  try {
+    const { error } = await cloud.client.from('vat_tu').update(payload).eq('id', payload.id);
+    if (error) throw error;
+    _dirtyAdminVtIds.delete(payload.id);
+    tr.classList.remove('row-dirty');
+    updateDirtyAdminVtBtn();
+    await loadAllDataFromCloud(false);
+    showToast(`Đã lưu thông số vật tư "${payload.ten_vat_tu}"!`, 'success');
+  } catch (err) {
+    showToast('Lỗi lưu: ' + (err.message || err), 'error');
+  } finally {
+    btnEl.disabled = false;
+  }
+}
+
+async function saveAllDirtyAdminVt() {
+  if (!isAdmin() || !_dirtyAdminVtIds.size) return;
+  const rows = [];
+  document.querySelectorAll('#adminVtTableBody tr.row-dirty').forEach(tr => {
+    const p = readAdminVtRowPayload(tr);
+    if (p.id && p.ten_vat_tu) rows.push(p);
+  });
+  if (!rows.length) { _dirtyAdminVtIds.clear(); updateDirtyAdminVtBtn(); return; }
+  setLoading(true, `Đang lưu ${rows.length} dòng vật tư lên Supabase...`);
+  try {
+    await upsertBatched('vat_tu', rows, 100);
+    _dirtyAdminVtIds.clear();
+    await loadAllDataFromCloud(false);
+    showToast(`Đã lưu thành công ${rows.length} dòng vật tư!`, 'success');
+  } catch (err) {
+    showToast('Lỗi lưu hàng loạt: ' + (err.message || err), 'error');
+  } finally {
+    setLoading(false);
+  }
 }
 
 async function addSettingItem() {
