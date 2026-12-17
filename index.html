@@ -735,6 +735,256 @@
     .modal, .modal.modal-lg { max-width: 100%; border-radius: 18px 18px 0 0; max-height: 92dvh; }
     .modal-footer .btn { flex: 1; justify-content: center; }
   }
+
+  /* =====================================================================
+     v2 UPGRADE: STARRED FAVORITES, RICH MATERIAL PICKER & MOBILE POLISH
+     ===================================================================== */
+  /* Starred / Frequently Used Material Highlight */
+  .vt-star-btn {
+    background: none; border: none; cursor: pointer; padding: 3px 5px;
+    font-size: 18px; line-height: 1; color: #cbd5e1; transition: transform 0.14s, color 0.14s;
+    flex-shrink: 0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .vt-star-btn:hover { transform: scale(1.16); color: #a855f7; }
+  .vt-star-btn.is-fav { color: #7c3aed; }
+  body.dark-mode .vt-star-btn { color: #475569; }
+  body.dark-mode .vt-star-btn.is-fav { color: #a855f7; }
+
+  .vt-name-fav {
+    color: #c62828 !important;
+    font-weight: 800 !important;
+  }
+  body.dark-mode .vt-name-fav {
+    color: #fda4af !important;
+  }
+  tr.vt-row-fav td {
+    background: rgba(124, 58, 237, 0.045);
+  }
+  body.dark-mode tr.vt-row-fav td {
+    background: rgba(168, 85, 247, 0.09);
+  }
+  .m-card.vt-card-fav {
+    border-color: rgba(124, 58, 237, 0.42);
+    background: linear-gradient(180deg, #fff8fb 0%, #ffffff 100%);
+  }
+  body.dark-mode .m-card.vt-card-fav {
+    border-color: rgba(168, 85, 247, 0.5);
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.14) 0%, #111827 100%);
+  }
+
+  /* Custom Voucher Line Material Trigger Button (replaces cramped native <select>) */
+  .vt-pick-btn {
+    width: 100%; min-height: 44px; padding: 8px 32px 8px 11px;
+    border: 1.5px solid #cbd5e1; border-radius: 9px; background: var(--card);
+    color: var(--text); font-size: 14.5px; font-weight: 600; text-align: left;
+    cursor: pointer; position: relative; display: flex; align-items: center; gap: 7px;
+    line-height: 1.35; transition: border-color 0.14s, box-shadow 0.14s;
+    word-break: normal; overflow-wrap: break-word;
+  }
+  .vt-pick-btn:hover { border-color: var(--teal); }
+  .vt-pick-btn::after {
+    content: "▾"; position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 14px;
+  }
+  .vt-pick-btn.placeholder { color: var(--muted); font-weight: 500; }
+  .vt-pick-btn.is-fav-sel {
+    border-color: rgba(124, 58, 237, 0.5);
+    background: #fff7fa;
+  }
+  body.dark-mode .vt-pick-btn { background: #0d1422; border-color: #2b384e; }
+  body.dark-mode .vt-pick-btn.is-fav-sel { background: rgba(124, 58, 237, 0.14); border-color: rgba(168, 85, 247, 0.55); }
+  .vt-pick-btn .vp-star { color: #7c3aed; font-size: 17px; flex-shrink: 0; }
+  body.dark-mode .vt-pick-btn .vp-star { color: #a855f7; }
+  .vt-pick-btn .vp-text { flex: 1; min-width: 0; }
+  .vt-pick-btn .vp-sub { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+  /* Full-Clarity Searchable Material Picker Modal / Mobile Bottom Sheet */
+  #modalVtPicker { z-index: 650; }
+  #modalVtPicker .modal { max-width: 600px; max-height: 88vh; }
+  .vtp-search-bar {
+    position: relative; margin-bottom: 10px;
+  }
+  .vtp-search-bar input {
+    width: 100%; padding: 11px 36px 11px 38px; border: 1.5px solid var(--border);
+    border-radius: 11px; background: var(--bg); color: var(--text);
+    font-size: 15.5px; font-weight: 500; outline: none;
+  }
+  .vtp-search-bar input:focus { border-color: var(--teal); background: var(--card); }
+  .vtp-search-ico {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); pointer-events: none; display: flex;
+  }
+  .vtp-search-clr {
+    position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%; border: none;
+    background: rgba(148,163,184,0.25); color: var(--text); font-size: 16px;
+    font-weight: 700; cursor: pointer; display: none; align-items: center; justify-content: center;
+  }
+  .vtp-search-clr.show { display: inline-flex; }
+  .vtp-tabs {
+    display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none;
+  }
+  .vtp-tabs::-webkit-scrollbar { display: none; }
+  .vtp-sec-label {
+    font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+    color: #7c3aed; background: rgba(124, 58, 237, 0.08);
+    padding: 6px 12px; border-radius: 8px; margin: 6px 0 5px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .vtp-sec-label.other {
+    color: var(--muted); background: var(--bg); margin-top: 12px;
+  }
+  body.dark-mode .vtp-sec-label { color: #c4b5fd; background: rgba(168, 85, 247, 0.16); }
+  .vtp-list {
+    display: flex; flex-direction: column; gap: 5px;
+    max-height: 56vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px;
+  }
+  .vtp-item {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+    border-radius: 11px; border: 1px solid var(--border); background: var(--card);
+    cursor: pointer; transition: all 0.12s; text-align: left;
+  }
+  .vtp-item:hover { border-color: var(--teal); background: var(--teal-light); }
+  .vtp-item.is-fav {
+    background: #fff5f7; border-color: rgba(198, 40, 40, 0.28);
+    border-left: 4px solid #7c3aed;
+  }
+  .vtp-item.is-fav:hover { background: #ffebf0; border-color: #7c3aed; }
+  body.dark-mode .vtp-item.is-fav {
+    background: rgba(124, 58, 237, 0.14); border-color: rgba(168, 85, 247, 0.45);
+    border-left: 4px solid #a855f7;
+  }
+  .vtp-item.is-selected {
+    box-shadow: 0 0 0 2px var(--teal);
+    border-color: var(--teal);
+  }
+  .vtp-item-body { flex: 1; min-width: 0; }
+  .vtp-item-name {
+    font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.35;
+    word-break: normal; overflow-wrap: break-word;
+  }
+  .vtp-item.is-fav .vtp-item-name { color: #c62828; font-weight: 800; }
+  body.dark-mode .vtp-item.is-fav .vtp-item-name { color: #fda4af; }
+  .vtp-item-meta {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    margin-top: 4px; font-size: 12px; color: var(--muted);
+  }
+  .vtp-stock-pill {
+    font-size: 11.5px; font-weight: 800; padding: 1.5px 7.5px; border-radius: 10px;
+    background: var(--green-light); color: var(--green);
+  }
+  .vtp-stock-pill.zero { background: var(--red-light); color: var(--red); }
+
+  /* Multi-select Favorite Highlight & Mobile Bottom Sheet */
+  .ms-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(3px); z-index: 540; display: none;
+  }
+  .ms-backdrop.open { display: block; }
+  .ms-sheet-head {
+    display: none; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 800; font-size: 16px;
+  }
+  .ms-sheet-done {
+    display: none; width: calc(100% - 24px); margin: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    padding: 12px; border-radius: 12px; border: none; background: var(--teal); color: #fff;
+    font-size: 15.5px; font-weight: 800; cursor: pointer;
+  }
+  .ms-opt {
+    font-size: 14px; padding: 9px 12px; min-height: 42px;
+    line-height: 1.35; word-break: normal; overflow-wrap: break-word;
+  }
+  .ms-opt.is-fav-opt {
+    background: #fff5f7; border-left: 3.5px solid #7c3aed;
+  }
+  .ms-opt.is-fav-opt span { color: #c62828; font-weight: 800; }
+  body.dark-mode .ms-opt.is-fav-opt { background: rgba(124, 58, 237, 0.14); }
+  body.dark-mode .ms-opt.is-fav-opt span { color: #fda4af; }
+
+  /* Chart Horizontal Scroll Wrapper (Clean Daily Bars on Mobile & Desktop) */
+  .chart-scroll-wrap {
+    width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  }
+  .chart-scroll-inner {
+    position: relative; height: 100%; width: 100%;
+  }
+  .chart-scroll-hint {
+    display: none; font-size: 11px; font-weight: 600; color: var(--muted);
+    text-align: center; margin-top: 5px;
+  }
+  .chart-scroll-hint.show { display: block; }
+  .chart-card.daily-card .chart-box { height: 275px; }
+
+  /* Unit-mix gentle notice on Dashboard */
+  .unit-mix-note {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 8px 12px; margin-bottom: 12px; border-radius: 10px;
+    background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12.5px; font-weight: 600;
+  }
+  .unit-mix-note.show { display: flex; }
+  body.dark-mode .unit-mix-note {
+    background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d;
+  }
+
+  /* Mobile Floating Action Button */
+  .mobile-fab {
+    display: none; position: fixed; right: 14px;
+    bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 115;
+    height: 46px; padding: 0 16px; border-radius: 23px; border: none;
+    background: linear-gradient(135deg, #0d9488, #0284c7); color: #fff;
+    font-weight: 800; font-size: 13.5px; gap: 6px; align-items: center; cursor: pointer;
+    box-shadow: 0 8px 22px rgba(13, 148, 136, 0.42);
+  }
+  .mobile-fab:active { transform: scale(0.96); }
+  body.perm-no-edit .mobile-fab { display: none !important; }
+
+  /* Modal drag handle on phone */
+  .modal-handle {
+    display: none; width: 42px; height: 4px; border-radius: 4px;
+    background: #cbd5e1; margin: 9px auto 2px; flex-shrink: 0;
+  }
+  body.dark-mode .modal-handle { background: #475569; }
+
+  @media (max-width: 900px) {
+    .ms-dropdown.open {
+      position: fixed !important; left: 10px !important; right: 10px !important;
+      bottom: calc(10px + env(safe-area-inset-bottom)) !important; top: auto !important;
+      max-height: 78dvh; border-radius: 20px; z-index: 600; min-width: 0;
+    }
+    .ms-dropdown.open .ms-sheet-head { display: flex; }
+    .ms-dropdown.open .ms-sheet-done { display: block; }
+    .ms-dropdown.open .ms-search { font-size: 16px; padding: 11px 14px; }
+    .ms-dropdown.open .ms-list { max-height: 48dvh; }
+    .ms-dropdown.open .ms-opt { font-size: 16px; padding: 12px 15px; min-height: 52px; }
+    .ms-dropdown.open .ms-opt input { width: 20px; height: 20px; }
+    .modal-handle { display: block; }
+  }
+
+  @media (max-width: 680px) {
+    .input, select.input, textarea.input { font-size: 15.5px; padding: 9.5px 11px; }
+    .vt-pick-btn { font-size: 15.5px; padding: 10px 32px 10px 12px; min-height: 48px; }
+    .vtp-item { padding: 12px 12px; }
+    .vtp-item-name { font-size: 16px; }
+    .vtp-list { max-height: 54dvh; }
+    /* Horizontal single-row scrollable filter pills on phone */
+    .pill-bar {
+      flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
+      padding-bottom: 3px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .pill-bar::-webkit-scrollbar { display: none; }
+    .pill-btn { flex-shrink: 0; font-size: 12.5px; padding: 6.5px 12px; }
+    .chart-card { padding: 13px 12px 11px; }
+    .chart-head h4 { font-size: 13.5px; }
+    .chart-box { height: 280px; }
+    .chart-card.daily-card .chart-box { height: 255px; }
+    .home-hero { padding: 15px 14px; }
+    .home-hero h2 { font-size: 18px; }
+    .home-hero-actions { width: 100%; }
+    .home-hero-actions .btn { flex: 1; justify-content: center; font-size: 12.5px; padding: 8.5px 10px; }
+    #vtSearch, #phSearch, #dashCtSearch, #dashStockSearch { width: 100% !important; }
+    #phFrom, #phTo { flex: 1; width: auto !important; min-width: 130px; }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -802,6 +1052,7 @@
 
 <!-- SIDEBAR BACKDROP -->
 <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+<div id="msBackdrop" class="ms-backdrop" onclick="closeAllMs()"></div>
 
 <!-- TOPBAR -->
 <header class="topbar">
@@ -999,12 +1250,14 @@
           <div class="ms-wrap" id="ms_wrap_vat_tu">
             <div class="ms-trigger" id="ms_trig_vat_tu" onclick="toggleMs(event,'vat_tu')"><span class="ms-placeholder">Tất cả vật tư</span></div>
             <div class="ms-dropdown" id="ms_dd_vat_tu" onclick="event.stopPropagation()">
+              <div class="ms-sheet-head"><span>Chọn Tên vật tư</span><button type="button" class="btn btn-sm" onclick="closeAllMs()">×</button></div>
               <input class="ms-search" id="ms_search_vat_tu" placeholder="Tìm tên vật tư..." oninput="filterMs('vat_tu', this.value)">
               <div class="ms-actions">
-                <button type="button" onclick="selectAllMs('vat_tu')">Chọn tất cả</button>
+                <button type="button" onclick="selectAllMs('vat_tu')">✓ Chọn tất cả</button>
                 <button type="button" style="color:var(--red);" onclick="clearMs('vat_tu')">Bỏ chọn</button>
               </div>
               <div class="ms-list" id="ms_list_vat_tu"></div>
+              <button type="button" class="ms-sheet-done" onclick="closeAllMs()">Xong</button>
             </div>
           </div>
         </div>
@@ -1013,12 +1266,14 @@
           <div class="ms-wrap" id="ms_wrap_don_vi">
             <div class="ms-trigger" id="ms_trig_don_vi" onclick="toggleMs(event,'don_vi')"><span class="ms-placeholder">Tất cả đơn vị</span></div>
             <div class="ms-dropdown" id="ms_dd_don_vi" onclick="event.stopPropagation()">
+              <div class="ms-sheet-head"><span>Chọn Đơn vị cung cấp / Nhận</span><button type="button" class="btn btn-sm" onclick="closeAllMs()">×</button></div>
               <input class="ms-search" id="ms_search_don_vi" placeholder="Tìm đơn vị / khách hàng..." oninput="filterMs('don_vi', this.value)">
               <div class="ms-actions">
-                <button type="button" onclick="selectAllMs('don_vi')">Chọn tất cả</button>
+                <button type="button" onclick="selectAllMs('don_vi')">✓ Chọn tất cả</button>
                 <button type="button" style="color:var(--red);" onclick="clearMs('don_vi')">Bỏ chọn</button>
               </div>
               <div class="ms-list" id="ms_list_don_vi"></div>
+              <button type="button" class="ms-sheet-done" onclick="closeAllMs()">Xong</button>
             </div>
           </div>
         </div>
@@ -1063,26 +1318,51 @@
       </div>
     </div>
 
-    <!-- 5 Cross-Interactive Charts -->
+    <!-- Smart Unit-Mix Notice (when viewing All Groups together) -->
+    <div id="dashUnitMixNote" class="unit-mix-note"></div>
+
+    <!-- 6 Cross-Interactive Charts (Separated Daily Nhập & Daily Xuất for crystal clarity) -->
     <div class="charts-grid">
-      <!-- Chart 1: Daily Trend Nhập vs Xuất -->
-      <div id="card_cTrend" class="chart-card chart-wide" style="--accent: linear-gradient(90deg, #0284c7, #ea580c);">
+      <!-- Chart 1A: Nhập kho theo Ngày (Independent Y-axis, Zero Overlap) -->
+      <div id="card_cNhapDay" class="chart-card daily-card" style="--accent: linear-gradient(90deg, #0284c7, #38bdf8);">
         <div class="chart-head">
           <div>
             <h4>
               <span class="chart-dot" style="background:#0284c7;"></span>
-              <span>Diễn biến Nhập kho &amp; Xuất kho theo Ngày</span>
-              <button id="clr_cTrend" type="button" class="chart-clear-chip" onclick="clearChartFilter('ngay')"></button>
+              <span>Nhập kho theo Ngày</span>
+              <button id="clr_cNhapDay" type="button" class="chart-clear-chip" onclick="clearChartFilter('ngay')"></button>
             </h4>
-            <div id="sub_cTrend" class="chart-sub">Đang tải...</div>
+            <div id="sub_cNhapDay" class="chart-sub">Đang tải...</div>
           </div>
           <div class="chart-actions">
-            <button class="chart-btn" onclick="downloadChartPng('cTrend','Dien_Bien_Nhap_Xuat')">PNG</button>
-            <button class="chart-btn" onclick="expandChart('cTrend','Diễn biến Nhập kho & Xuất kho theo Ngày')">Mở rộng</button>
+            <button class="chart-btn" onclick="downloadChartPng('cNhapDay','Nhap_Kho_Theo_Ngay')">PNG</button>
+            <button class="chart-btn" onclick="expandChart('cNhapDay','Nhập kho theo Ngày')">Mở rộng</button>
           </div>
         </div>
-        <div class="chart-readout" id="ro_cTrend"></div>
-        <div class="chart-box"><canvas id="cTrend"></canvas></div>
+        <div class="chart-readout" id="ro_cNhapDay"></div>
+        <div class="chart-box chart-scroll-wrap" id="scroll_cNhapDay"><div class="chart-scroll-inner" id="inner_cNhapDay"><canvas id="cNhapDay"></canvas></div></div>
+        <div id="hint_cNhapDay" class="chart-scroll-hint"></div>
+      </div>
+
+      <!-- Chart 1B: Xuất kho theo Ngày (Independent Y-axis, Zero Overlap) -->
+      <div id="card_cXuatDay" class="chart-card daily-card" style="--accent: linear-gradient(90deg, #dc2626, #fb923c);">
+        <div class="chart-head">
+          <div>
+            <h4>
+              <span class="chart-dot" style="background:#ea580c;"></span>
+              <span>Xuất kho theo Ngày</span>
+              <button id="clr_cXuatDay" type="button" class="chart-clear-chip" onclick="clearChartFilter('ngay')"></button>
+            </h4>
+            <div id="sub_cXuatDay" class="chart-sub">Đang tải...</div>
+          </div>
+          <div class="chart-actions">
+            <button class="chart-btn" onclick="downloadChartPng('cXuatDay','Xuat_Kho_Theo_Ngay')">PNG</button>
+            <button class="chart-btn" onclick="expandChart('cXuatDay','Xuất kho theo Ngày')">Mở rộng</button>
+          </div>
+        </div>
+        <div class="chart-readout" id="ro_cXuatDay"></div>
+        <div class="chart-box chart-scroll-wrap" id="scroll_cXuatDay"><div class="chart-scroll-inner" id="inner_cXuatDay"><canvas id="cXuatDay"></canvas></div></div>
+        <div id="hint_cXuatDay" class="chart-scroll-hint"></div>
       </div>
 
       <!-- Chart 2: Nhập kho theo Vật tư -->
@@ -1283,7 +1563,8 @@
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <div id="vtGroupPills" class="pill-bar grp-hideable"></div>
-          <button id="btnVtLowOnly" type="button" class="pill-btn" onclick="toggleVtLowFilter()">⚠ Chỉ xem hết / sắp hết</button>
+          <button id="btnVtFavOnly" type="button" class="pill-btn" onclick="toggleVtFavFilter()">★ Hay dùng</button>
+          <button id="btnVtLowOnly" type="button" class="pill-btn" onclick="toggleVtLowFilter()">⚠ Hết / sắp hết</button>
         </div>
         <input id="vtSearch" class="input" style="width:260px;" placeholder="Tìm mã, tên vật tư, ĐVT..." oninput="renderVatTuView()">
       </div>
@@ -1701,6 +1982,39 @@
   </div>
 </div>
 
+<!-- MODAL: CHỌN VẬT TƯ TRỰC QUAN (CHỮ TO + SAO TÍM NỔI BẬT + TÌM NHANH) -->
+<div id="modalVtPicker" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalVtPicker')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="vtPickerTitle">Chọn vật tư</h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal('modalVtPicker')">Đóng</button>
+    </div>
+    <div class="modal-body" style="padding-top:12px;">
+      <div class="vtp-search-bar">
+        <span class="vtp-search-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.4" y2="16.4"/></svg></span>
+        <input id="vtpSearchInput" type="text" placeholder="Gõ tên hoặc mã vật tư cần tìm..." oninput="renderVtPickerList()">
+        <button id="vtpSearchClr" type="button" class="vtp-search-clr" onclick="clearVtPickerSearch()">×</button>
+      </div>
+      <div class="vtp-tabs">
+        <button type="button" class="pill-btn active" id="vtpTab_all" onclick="setVtPickerTab('all')">Tất cả</button>
+        <button type="button" class="pill-btn" id="vtpTab_fav" onclick="setVtPickerTab('fav')">★ Hay dùng</button>
+        <button type="button" class="pill-btn" id="vtpTab_instock" onclick="setVtPickerTab('instock')">Còn tồn (&gt;0)</button>
+      </div>
+      <div id="vtpListWrap" class="vtp-list"></div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:9px; text-align:center;">
+        Mẹo: Bấm vào biểu tượng ngôi sao <b>★ / ☆</b> bên trái bất kỳ vật tư nào để ghim/bỏ ghim mục hay dùng.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE FLOATING ACTION BUTTON -->
+<button id="mobileFab" type="button" class="mobile-fab" onclick="onMobileFabClick()">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  <span id="mobileFabLbl">Tạo phiếu</span>
+</button>
+
 <div id="voucherPrintArea"></div>
 <div id="toastWrap" class="toast-wrap"></div>
 
@@ -1715,6 +2029,18 @@ const DEFAULT_SUPABASE_KEY = 'sb_publishable_VM26KOh1vT_KYuTdOX0-OA_uTBJ6Dm8';
 const LS_URL = 'xuong_sb_url';
 const LS_KEY = 'xuong_sb_key';
 const LS_EMAIL = 'xuong_sb_email';
+const LS_FAV_VT = 'xuong_fav_vt_ids';
+const DEFAULT_FAV_VT_IDS = [
+  'KT400g-2,5%',
+  'CPNuti500g-1,25%',
+  'CPNutri500g-2,5%',
+  'CPNutri25kg-2,5%',
+  'CPstimu500g-1,25%',
+  'CPstimu25kg-2,5%',
+  'CPstimu25kg-5%',
+  'CPstimu500g-10%',
+  'EFFOR500g-2,5%'
+];
 const ALL_VIEWS = [
   { id: 'home', label: 'Trang chủ' },
   { id: 'dashboard', label: 'Thống kê & BI' },
@@ -1760,9 +2086,12 @@ const state = {
   },
   dashPage: 1,
   dashPageSize: 30,
-  // Vat tu view filters
+  // Vat tu view filters & Favorites
   vtGroup: '',
   vtLowOnly: false,
+  vtFavOnly: false,
+  favVtIds: new Set(DEFAULT_FAV_VT_IDS),
+  dashAutoInitDone: false,
   // Phieu view filters
   phType: '',
   phGroup: '',
@@ -1947,6 +2276,77 @@ function getPartnerNames() {
   state.phieu.forEach(p => { if (p.don_vi_cung_cap) set.add(p.don_vi_cung_cap); });
   state.ct.forEach(c => { if (c.don_vi_cung_cap) set.add(c.don_vi_cung_cap); });
   return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+}
+
+
+/* ---------- HỆ THỐNG ĐÁNH DẤU SAO (★ HAY DÙNG) ---------- */
+function syncFavVtIdsFromSettings() {
+  const cloudRow = state.settings.find(s => s.id === 'FAV_VT_LIST' || s.loai_danh_muc === 'Hệ thống');
+  if (cloudRow && cloudRow.gia_tri) {
+    try {
+      const parsed = JSON.parse(cloudRow.gia_tri);
+      if (Array.isArray(parsed)) {
+        state.favVtIds = new Set(parsed.map(toStr).filter(Boolean));
+        localStorage.setItem(LS_FAV_VT, JSON.stringify([...state.favVtIds]));
+        return;
+      }
+    } catch (_) {}
+  }
+  try {
+    const lsRaw = localStorage.getItem(LS_FAV_VT);
+    if (lsRaw) {
+      const parsed = JSON.parse(lsRaw);
+      if (Array.isArray(parsed)) {
+        state.favVtIds = new Set(parsed.map(toStr).filter(Boolean));
+        return;
+      }
+    }
+  } catch (_) {}
+  state.favVtIds = new Set(DEFAULT_FAV_VT_IDS);
+}
+
+function isFavVatTu(vtIdOrObj) {
+  if (!vtIdOrObj) return false;
+  const id = typeof vtIdOrObj === 'string' ? vtIdOrObj : vtIdOrObj.id;
+  return state.favVtIds.has(toStr(id));
+}
+
+function isFavVatTuByName(name) {
+  const target = toStr(name);
+  if (!target) return false;
+  const found = state.vatTu.find(v => v.ten_vat_tu === target);
+  return found ? state.favVtIds.has(found.id) : false;
+}
+
+async function toggleFavVatTu(vtId, ev = null) {
+  if (ev) ev.stopPropagation();
+  const id = toStr(vtId);
+  if (!id) return;
+  const added = !state.favVtIds.has(id);
+  if (added) state.favVtIds.add(id);
+  else state.favVtIds.delete(id);
+
+  const arr = [...state.favVtIds];
+  try { localStorage.setItem(LS_FAV_VT, JSON.stringify(arr)); } catch (_) {}
+
+  // Refresh open pickers & views immediately for instant feel
+  if (document.getElementById('modalVtPicker')?.classList.contains('open')) renderVtPickerList();
+  refreshAllVoucherLineButtons();
+  if (state.activeView === 'vattu') renderVatTuView();
+  if (state.activeView === 'dashboard') renderDashFilterControls();
+
+  // If Admin, persist shared favorites to Supabase cai_dat_chung so all team members see them
+  if (isAdmin() && cloud.client) {
+    try {
+      await cloud.client.from('cai_dat_chung').upsert({
+        id: 'FAV_VT_LIST',
+        loai_danh_muc: 'Hệ thống',
+        gia_tri: JSON.stringify(arr)
+      }, { onConflict: 'id' });
+    } catch (_) {}
+  }
+  const vtName = state.vtMap[id]?.ten_vat_tu || id;
+  showToast(added ? `★ Đã đánh dấu hay dùng: ${vtName}` : `Đã bỏ sao: ${vtName}`, 'info');
 }
 
 /* =========================================================================
@@ -2264,6 +2664,7 @@ async function loadAllDataFromCloud(showSpinner = false) {
       nguoi_tao: toStr(r.nguoi_tao)
     }));
     state.settings = cd;
+    syncFavVtIdsFromSettings();
     cloud.lastSync = new Date().toISOString();
     recomputeInventory();
     applyPermissionsToUI();
@@ -2389,11 +2790,27 @@ function switchView(viewId) {
   closeMobileSidebar();
   window.scrollTo({ top: 0, behavior: 'instant' });
 
+  updateMobileFab(viewId);
   if (viewId === 'home') renderHomeView();
   else if (viewId === 'dashboard') applyDashFilters();
   else if (viewId === 'vattu') renderVatTuView();
   else if (viewId === 'phieu') renderPhieuView();
   else if (viewId === 'users') { renderSettingsList(); loadAdminUsersList(); }
+}
+
+function updateMobileFab(viewId) {
+  const fab = document.getElementById('mobileFab');
+  const lbl = document.getElementById('mobileFabLbl');
+  if (!fab || !lbl) return;
+  if (window.innerWidth > 900 || !canEdit()) { fab.style.display = 'none'; return; }
+  if (viewId === 'phieu') { lbl.textContent = 'Tạo phiếu'; fab.style.display = 'inline-flex'; }
+  else if (viewId === 'vattu') { lbl.textContent = 'Thêm vật tư'; fab.style.display = 'inline-flex'; }
+  else { fab.style.display = 'none'; }
+}
+
+function onMobileFabClick() {
+  if (state.activeView === 'phieu') openVoucherModal(null);
+  else if (state.activeView === 'vattu') openVatTuModal(null);
 }
 
 function setListMode(sec, mode) {
@@ -2606,7 +3023,10 @@ function getDashCtRowsExcluding(excludeKey = null) {
 }
 
 /* Multi-select helpers for Dashboard */
-function closeAllMs() { document.querySelectorAll('.ms-dropdown.open').forEach(d => d.classList.remove('open')); }
+function closeAllMs() {
+  document.querySelectorAll('.ms-dropdown.open').forEach(d => d.classList.remove('open'));
+  document.getElementById('msBackdrop')?.classList.remove('open');
+}
 document.addEventListener('click', closeAllMs);
 
 function toggleMs(ev, key) {
@@ -2616,8 +3036,10 @@ function toggleMs(ev, key) {
   closeAllMs();
   if (!was) {
     dd.classList.add('open');
+    const isSheet = window.innerWidth <= 900;
+    if (isSheet) document.getElementById('msBackdrop')?.classList.add('open');
     const s = document.getElementById(`ms_search_${key}`);
-    if (s) { s.value = ''; filterMs(key, ''); s.focus(); }
+    if (s) { s.value = ''; filterMs(key, ''); if (!isSheet) s.focus(); }
   }
 }
 
@@ -2666,15 +3088,17 @@ function renderDashFilterControls() {
     <button type="button" class="pill-btn ${state.df.loai==='Xuất kho' ? 'active p-red' : ''}" onclick="setDashType('Xuất kho')">↑ Xuất kho</button>
   `;
 
-  // Multi-select options (cascading)
+  // Multi-select options (cascading; pin starred materials to top with ★ purple + bold red)
   const renderOneMs = (key, opts, placeholder) => {
     const sel = state.df[key] || [];
     const listEl = document.getElementById(`ms_list_${key}`);
     const trigEl = document.getElementById(`ms_trig_${key}`);
     listEl.innerHTML = opts.length ? opts.map(v => {
       const chk = sel.includes(v);
-      return `<label class="ms-opt ${chk ? 'checked' : ''}" data-val="${escHtml(v)}">
+      const fav = key === 'vat_tu' && isFavVatTuByName(v);
+      return `<label class="ms-opt ${chk ? 'checked' : ''} ${fav ? 'is-fav-opt' : ''}" data-val="${escHtml(v)}">
         <input type="checkbox" ${chk ? 'checked' : ''} onchange="onMsToggle('${key}', this.parentElement.dataset.val, this.checked)">
+        ${fav ? '<span style="color:#7c3aed; font-size:15px; flex-shrink:0;">★</span>' : ''}
         <span>${escHtml(v)}</span>
       </label>`;
     }).join('') : '<div style="padding:14px; text-align:center; color:var(--muted); font-size:12.5px;">Không có mục phù hợp</div>';
@@ -2689,7 +3113,8 @@ function renderDashFilterControls() {
     }
   };
 
-  const vtOpts = [...new Set(getDashCtRowsExcluding('vat_tu').map(c => c.ten_vat_tu).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const vtOpts = [...new Set(getDashCtRowsExcluding('vat_tu').map(c => c.ten_vat_tu).filter(Boolean))]
+    .sort((a, b) => (isFavVatTuByName(b) ? 1 : 0) - (isFavVatTuByName(a) ? 1 : 0) || a.localeCompare(b, 'vi'));
   const dvOpts = [...new Set(getDashCtRowsExcluding('don_vi').map(c => c.don_vi_cung_cap || '(Không rõ)'))].sort((a, b) => a.localeCompare(b, 'vi'));
   renderOneMs('vat_tu', vtOpts, 'Tất cả vật tư');
   renderOneMs('don_vi', dvOpts, 'Tất cả đơn vị');
@@ -2795,6 +3220,15 @@ const bgFillPlugin = {
   }
 };
 
+function fmtBarShort(v) {
+  if (v === null || v === undefined || isNaN(v) || v === 0) return '';
+  const n = Number(v);
+  if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'M';
+  if (Math.abs(n) >= 10000) return (n / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'k';
+  if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'k';
+  return fmtNum(n);
+}
+
 const barValuePlugin = {
   id: 'barValuePlugin',
   afterDatasetsDraw(chart) {
@@ -2814,20 +3248,80 @@ const barValuePlugin = {
         ctx.fillText(fmtNum(val), bar.x + 6, bar.y);
       });
     } else if (opt.mode === 'vbar') {
-      chart.data.datasets.forEach((ds, dIdx) => {
-        const meta = chart.getDatasetMeta(dIdx);
-        if (meta.data.length > 22) return;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        meta.data.forEach((bar, i) => {
-          const val = ds.data[i];
-          if (!val || bar.width < 12) return;
-          ctx.fillText(fmtCompact(val), bar.x, bar.y - 3);
-        });
+      const ds = chart.data.datasets[0];
+      const meta = chart.getDatasetMeta(0);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      let lastRightX = -9999;
+      meta.data.forEach((bar, i) => {
+        const val = ds.data[i];
+        if (!val) return;
+        const txt = fmtBarShort(val);
+        const tw = ctx.measureText(txt).width;
+        const leftX = bar.x - tw / 2;
+        if (leftX < lastRightX + 4) return; // Anti-overlap guard: never smash two labels together
+        ctx.fillText(txt, bar.x, bar.y - 4);
+        lastRightX = bar.x + tw / 2;
       });
     }
     ctx.restore();
   }
 };
+
+const dailyAvgLinePlugin = {
+  id: 'dailyAvgLinePlugin',
+  afterDatasetsDraw(chart) {
+    const cfg = chart.options.plugins?.dailyAvg;
+    if (!cfg || !cfg.value || cfg.value <= 0) return;
+    const yScale = chart.scales.y;
+    const { left, right, top } = chart.chartArea;
+    const yPos = yScale.getPixelForValue(cfg.value);
+    if (yPos < top + 12) return;
+    const { ctx } = chart;
+    ctx.save();
+    ctx.strokeStyle = cfg.color || '#0284c7';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(left, yPos);
+    ctx.lineTo(right, yPos);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const lbl = `TB: ${fmtBarShort(cfg.value)}/ngày`;
+    ctx.font = '700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const tw = ctx.measureText(lbl).width + 10;
+    const bx = right - tw - 4;
+    const by = Math.max(top + 2, yPos - 18);
+    ctx.fillStyle = isDarkMode() ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+    ctx.strokeStyle = cfg.color || '#0284c7';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = cfg.color || '#0284c7';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(lbl, bx + tw / 2, by + 8.5);
+    ctx.restore();
+  }
+};
+
+function setupChartScroll(canvasId, count, colPx = 44) {
+  const wrap = document.getElementById(`scroll_${canvasId}`);
+  const inner = document.getElementById(`inner_${canvasId}`);
+  const hint = document.getElementById(`hint_${canvasId}`);
+  if (!wrap || !inner) return;
+  const availW = wrap.clientWidth || (window.innerWidth - 48);
+  const needW = count * colPx;
+  if (needW > availW && count > 7) {
+    inner.style.width = `${needW}px`;
+    if (hint) { hint.textContent = `← Vuốt ngang để xem đủ ${count} ngày →`; hint.classList.add('show'); }
+    setTimeout(() => { wrap.scrollLeft = wrap.scrollWidth; }, 60);
+  } else {
+    inner.style.width = '100%';
+    if (hint) { hint.textContent = ''; hint.classList.remove('show'); }
+  }
+}
 
 function setReadout(canvasId, html, active = false) {
   const el = document.getElementById(`ro_${canvasId}`);
@@ -2859,79 +3353,115 @@ function renderAllCharts() {
   const th = getChartTheme();
   const mob = window.innerWidth <= 680;
 
-  // --- CHART 1: Daily Trend (Nhập vs Xuất) ---
+  // --- Smart Unit-Mix Note (when viewing All Groups with mixed kg + Cái + Lít) ---
+  const mixNote = document.getElementById('dashUnitMixNote');
+  if (mixNote) {
+    const lockedGrp = getLockedSingleGroup();
+    const curGroups = state.df.groups || [];
+    const showMix = !lockedGrp && curGroups.length === 0 && !state.df.vat_tu.length && getGroupNames().length > 1;
+    if (showMix) {
+      mixNote.classList.add('show');
+      mixNote.innerHTML = `<span>💡 Đang hiển thị gộp nhiều nhóm có đơn vị khác nhau (<b>kg, Cái, Lít</b>). Chọn 1 nhóm để xem chuẩn đơn vị &amp; tỷ lệ đẹp nhất:</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          ${getGroupNames().map(g => `<button type="button" class="btn btn-sm" data-g="${escHtml(g)}" onclick="toggleDashGroup(this.dataset.g)">Xem ${escHtml(g)}</button>`).join('')}
+        </div>`;
+    } else {
+      mixNote.classList.remove('show');
+      mixNote.innerHTML = '';
+    }
+  }
+
+  // --- CHART 1A & 1B: SEPARATED DAILY NHẬP KHO & XUẤT KHO (Independent Scales, Zero Overlap) ---
   const selNgay = state.df.ngay || [];
-  setChartChip('cTrend', selNgay);
   const rowsTrend = getDashCtRowsExcluding('ngay');
-  const dayMap = {};
-  rowsTrend.forEach(c => {
-    const d = c.ngay_thuc_hien;
-    if (!d) return;
-    if (!dayMap[d]) dayMap[d] = { key: d, label: fmtDateVN(d), nhap: 0, xuat: 0, cnt: 0 };
-    dayMap[d].nhap += c.so_luong_nhap || 0;
-    dayMap[d].xuat += c.so_luong_xuat || 0;
-    dayMap[d].cnt++;
-  });
-  const trendItems = Object.values(dayMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-45);
-  document.getElementById('sub_cTrend').textContent = trendItems.length
-    ? `${trendItems.length} ngày phát sinh (${trendItems[0].label} → ${trendItems[trendItems.length - 1].label})`
-    : 'Không có dữ liệu trong khoảng thời gian này';
-  setReadout('cTrend', '👆 Chạm hoặc rà vào cột ngày để xem số lượng Nhập/Xuất • Nhấp để lọc theo ngày');
-  mountChart('cTrend', (ctx, isBig, cid) => {
-    const hasSel = selNgay.length > 0;
-    return {
-      type: 'bar',
-      data: {
-        labels: trendItems.map(x => x.label.slice(0, 5)),
-        datasets: [
-          {
-            label: 'Nhập kho',
-            data: trendItems.map(x => Number(x.nhap.toFixed(2))),
-            backgroundColor: trendItems.map(x => (!hasSel || selNgay.includes(x.key)) ? '#0284c7' : th.dim),
-            borderRadius: { topLeft: 5, topRight: 5 },
-            maxBarThickness: 28
-          },
-          {
-            label: 'Xuất kho',
-            data: trendItems.map(x => Number(x.xuat.toFixed(2))),
-            backgroundColor: trendItems.map(x => (!hasSel || selNgay.includes(x.key)) ? '#ea580c' : th.dim),
-            borderRadius: { topLeft: 5, topRight: 5 },
-            maxBarThickness: 28
-          }
-        ]
-      },
-      plugins: [bgFillPlugin, barValuePlugin],
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        onHover: (e, els) => { if (e.native?.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
-        onClick: (e, els) => { if (els.length) toggleCrossFilter('ngay', trendItems[els[0].index].key, e.native); },
-        plugins: {
-          legend: { position: 'top', labels: { color: th.tick, usePointStyle: true, boxWidth: 8, font: { size: 11.5, weight: '700' } } },
-          barValues: { enabled: showLbl, mode: 'vbar' },
-          tooltip: {
-            enabled: false,
-            external({ tooltip }) {
-              if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
-                setReadout(cid, '👆 Chạm hoặc rà vào cột ngày để xem số lượng Nhập/Xuất • Nhấp để lọc theo ngày');
-                return;
+
+  const buildDailySingleChart = (canvasId, field, accentHex, gradTop, gradBot, labelName) => {
+    setChartChip(canvasId, selNgay);
+    const dMap = {};
+    let totalVal = 0;
+    rowsTrend.forEach(c => {
+      const d = c.ngay_thuc_hien;
+      const q = Number(c[field]) || 0;
+      if (!d || q <= 0) return;
+      totalVal += q;
+      if (!dMap[d]) dMap[d] = { key: d, label: fmtDateVN(d), val: 0, cnt: 0, ph: new Set() };
+      dMap[d].val += q;
+      dMap[d].cnt++;
+      dMap[d].ph.add(c.xuat_nhap_ton_id);
+    });
+    const items = Object.values(dMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-45);
+    const avgVal = items.length ? totalVal / items.length : 0;
+    const subEl = document.getElementById(`sub_${canvasId}`);
+    if (subEl) {
+      subEl.textContent = items.length
+        ? `${items.length} ngày có ${labelName.toLowerCase()} • Tổng ${fmtNum(totalVal)} • TB ${fmtNum(avgVal)}/ngày`
+        : `Không có phát sinh ${labelName.toLowerCase()} trong phạm vi lọc`;
+    }
+    const idleMsg = `👆 Chạm cột ngày để xem chi tiết ${labelName} • Nhấp để lọc chéo ngày đó`;
+    setReadout(canvasId, idleMsg);
+    setupChartScroll(canvasId, items.length, mob ? 46 : 44);
+
+    mountChart(canvasId, (ctx, isBig, cid) => {
+      const hasSel = selNgay.length > 0;
+      const h = ctx.canvas.clientHeight || 260;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, gradTop); g.addColorStop(1, gradBot);
+      return {
+        type: 'bar',
+        data: {
+          labels: items.map(x => x.label.slice(0, 5)),
+          datasets: [{
+            label: labelName,
+            data: items.map(x => Number(x.val.toFixed(2))),
+            backgroundColor: items.map(x => (!hasSel || selNgay.includes(x.key)) ? g : th.dim),
+            borderColor: items.map(x => selNgay.includes(x.key) ? (isDarkMode() ? '#ffffff' : '#0f172a') : 'transparent'),
+            borderWidth: items.map(x => selNgay.includes(x.key) ? 2.2 : 0),
+            borderRadius: { topLeft: 7, topRight: 7 },
+            maxBarThickness: isBig ? 42 : 32
+          }]
+        },
+        plugins: [bgFillPlugin, barValuePlugin, dailyAvgLinePlugin],
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          onHover: (e, els) => { if (e.native?.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          onClick: (e, els) => { if (els.length) toggleCrossFilter('ngay', items[els[0].index].key, e.native); },
+          plugins: {
+            legend: { display: false },
+            barValues: { enabled: showLbl, mode: 'vbar' },
+            dailyAvg: { value: avgVal, color: accentHex },
+            tooltip: {
+              enabled: false,
+              external({ tooltip }) {
+                if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
+                  setReadout(cid, idleMsg);
+                  return;
+                }
+                const it = items[tooltip.dataPoints[0].dataIndex];
+                if (!it) return;
+                setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:${accentHex}"></i>Ngày ${escHtml(it.label)}</span>
+                  <span class="cro-item"><span>${escHtml(labelName)}:</span><b style="color:${accentHex}">${fmtNum(it.val)}</b></span>
+                  <span class="cro-item"><span>Phiếu:</span><b>${fmtNum(it.ph.size)}</b></span>
+                  <span class="cro-item"><span>Dòng:</span><b>${fmtNum(it.cnt)}</b></span>`, true);
               }
-              const it = trendItems[tooltip.dataPoints[0].dataIndex];
-              if (!it) return;
-              setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:#0284c7"></i>Ngày ${escHtml(it.label)}</span>
-                <span class="cro-item"><span>Nhập:</span><b style="color:#0284c7">${fmtNum(it.nhap)}</b></span>
-                <span class="cro-item"><span>Xuất:</span><b style="color:#ea580c">${fmtNum(it.xuat)}</b></span>
-                <span class="cro-item"><span>Số dòng:</span><b>${fmtNum(it.cnt)}</b></span>`, true);
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: th.tick, font: { size: 11, weight: '700' }, maxRotation: 0 } },
+            y: {
+              beginAtZero: true,
+              grace: '12%',
+              grid: { color: th.grid },
+              ticks: { color: th.muted, font: { size: 10.5 }, maxTicksLimit: 5, callback: v => fmtBarShort(v) || '0' }
             }
           }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: th.tick, font: { size: 11, weight: '600' } } },
-          y: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 11 } } }
         }
-      }
-    };
-  });
+      };
+    });
+  };
+
+  buildDailySingleChart('cNhapDay', 'so_luong_nhap', '#0284c7', '#38bdf8', '#0284c7', 'Nhập kho');
+  buildDailySingleChart('cXuatDay', 'so_luong_xuat', '#ea580c', '#fb923c', '#dc2626', 'Xuất kho');
 
   // --- Helper for Horizontal Top-15 Item Charts (Nhập & Xuất) ---
   const buildTopVtChart = (canvasId, field, accentHex, gradStart, gradEnd) => {
@@ -3263,21 +3793,21 @@ function renderDashTables() {
   document.getElementById('sumNhapCnt').textContent = fmtNum(sN.list.length);
   document.getElementById('sumXuatCnt').textContent = fmtNum(sX.list.length);
   document.getElementById('dashSumNhapBody').innerHTML = sN.list.length
-    ? sN.list.map(x => `<tr style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
-        <td class="wrap-cell"><b>${escHtml(x.ten)}</b></td>
+    ? sN.list.map(x => { const fav = isFavVatTuByName(x.ten); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
+        <td class="wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>`
         <td>${escHtml(x.dvt)}</td>
         <td class="num" style="color:var(--primary); font-weight:800;">${fmtNum(x.val)}</td>
         <td class="num" style="color:var(--muted);">${sN.total > 0 ? ((x.val / sN.total) * 100).toFixed(1) : '0'}%</td>
-      </tr>`).join('')
+      </tr>`; }).join('')
     : '<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--muted);">Không có dữ liệu nhập kho</td></tr>';
 
   document.getElementById('dashSumXuatBody').innerHTML = sX.list.length
-    ? sX.list.map(x => `<tr style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
-        <td class="wrap-cell"><b>${escHtml(x.ten)}</b></td>
+    ? sX.list.map(x => { const fav = isFavVatTuByName(x.ten); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
+        <td class="wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
         <td>${escHtml(x.dvt)}</td>
         <td class="num" style="color:var(--red); font-weight:800;">${fmtNum(x.val)}</td>
         <td class="num" style="color:var(--muted);">${sX.total > 0 ? ((x.val / sX.total) * 100).toFixed(1) : '0'}%</td>
-      </tr>`).join('')
+      </tr>`; }).join('')
     : '<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--muted);">Không có dữ liệu xuất kho</td></tr>';
 
   // 2. Detail ledger table
@@ -3352,6 +3882,11 @@ function toggleVtLowFilter() {
   renderVatTuView();
 }
 
+function toggleVtFavFilter() {
+  state.vtFavOnly = !state.vtFavOnly;
+  renderVatTuView();
+}
+
 function setVtGroup(g) {
   state.vtGroup = (state.vtGroup === g) ? '' : g;
   renderVatTuView();
@@ -3361,7 +3896,11 @@ function renderVatTuView() {
   const lockedGrp = getLockedSingleGroup();
   const base = state.vatTu.filter(v => !lockedGrp || v.nhom_vat_tu.toLowerCase() === lockedGrp.toLowerCase());
   const grpCounts = {};
-  base.forEach(v => { grpCounts[v.nhom_vat_tu] = (grpCounts[v.nhom_vat_tu] || 0) + 1; });
+  let favCount = 0;
+  base.forEach(v => {
+    grpCounts[v.nhom_vat_tu] = (grpCounts[v.nhom_vat_tu] || 0) + 1;
+    if (isFavVatTu(v.id)) favCount++;
+  });
   const grps = getGroupNames();
   const gColor = g => g === 'Sản phẩm' ? 'p-blue' : (g === 'Bao bì' ? 'p-purple' : (g === 'Hóa chất' ? 'p-orange' : ''));
 
@@ -3369,6 +3908,12 @@ function renderVatTuView() {
     `<button type="button" class="pill-btn ${!state.vtGroup ? 'active' : ''}" onclick="setVtGroup('')">Tất cả <span class="pill-cnt">${fmtNum(base.length)}</span></button>` +
     grps.map(g => `<button type="button" class="pill-btn ${state.vtGroup === g ? 'active ' + gColor(g) : ''}" data-g="${escHtml(g)}" onclick="setVtGroup(this.dataset.g)">${escHtml(g)} <span class="pill-cnt">${fmtNum(grpCounts[g] || 0)}</span></button>`).join('');
 
+  const favBtn = document.getElementById('btnVtFavOnly');
+  if (favBtn) {
+    favBtn.classList.toggle('active', state.vtFavOnly);
+    favBtn.classList.toggle('p-purple', state.vtFavOnly);
+    favBtn.innerHTML = `★ Hay dùng <span class="pill-cnt">${fmtNum(favCount)}</span>`;
+  }
   const lowBtn = document.getElementById('btnVtLowOnly');
   lowBtn.classList.toggle('active', state.vtLowOnly);
   lowBtn.classList.toggle('p-red', state.vtLowOnly);
@@ -3376,10 +3921,13 @@ function renderVatTuView() {
   const q = toStr(document.getElementById('vtSearch')?.value).toLowerCase();
   const list = base.filter(v => {
     if (state.vtGroup && v.nhom_vat_tu !== state.vtGroup) return false;
+    if (state.vtFavOnly && !isFavVatTu(v.id)) return false;
     if (state.vtLowOnly && !v.is_low) return false;
     if (q && !`${v.id} ${v.ten_vat_tu} ${v.nhom_vat_tu} ${v.don_vi_tinh} ${v.ghi_chu}`.toLowerCase().includes(q)) return false;
     return true;
-  }).sort((a, b) => a.nhom_vat_tu.localeCompare(b.nhom_vat_tu, 'vi') || a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi'));
+  }).sort((a, b) => a.nhom_vat_tu.localeCompare(b.nhom_vat_tu, 'vi')
+    || ((isFavVatTu(b.id) ? 1 : 0) - (isFavVatTu(a.id) ? 1 : 0))
+    || a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi'));
 
   document.getElementById('vtTotalBadge').textContent = fmtNum(list.length);
   const isCard = state.listModes.vt === 'card';
@@ -3399,11 +3947,15 @@ function renderVatTuView() {
     Object.entries(groups).forEach(([grp, items]) => {
       html += `<div style="font-size:12.5px; font-weight:800; color:var(--primary); padding:5px 10px; background:rgba(2,132,199,0.08); border-radius:8px; display:flex; justify-content:space-between;"><span>${escHtml(grp)}</span><span>${items.length} mặt hàng</span></div>`;
       items.forEach(v => {
-        html += `<div class="m-card">
+        const fav = isFavVatTu(v.id);
+        html += `<div class="m-card ${fav ? 'vt-card-fav' : ''}">
           <div class="m-card-top">
-            <div>
-              <div class="m-card-title">${escHtml(v.ten_vat_tu)}</div>
-              <div class="m-card-sub">Mã: <b>${escHtml(v.id)}</b> • ĐVT: <b>${escHtml(v.don_vi_tinh)}</b></div>
+            <div style="display:flex; gap:6px; align-items:flex-start; min-width:0; flex:1;">
+              <button type="button" class="vt-star-btn ${fav ? 'is-fav' : ''}" onclick="toggleFavVatTu('${escHtml(v.id)}', event)" title="${fav ? 'Bỏ đánh dấu hay dùng' : 'Đánh dấu hay dùng'}">${fav ? '★' : '☆'}</button>
+              <div style="min-width:0;">
+                <div class="m-card-title ${fav ? 'vt-name-fav' : ''}">${escHtml(v.ten_vat_tu)}</div>
+                <div class="m-card-sub">Mã: <b>${escHtml(v.id)}</b> • ĐVT: <b>${escHtml(v.don_vi_tinh)}</b></div>
+              </div>
             </div>
             <span class="tag ${v.ton_kho_hien_tai <= 0 ? 'tag-red' : (v.is_low ? 'tag-orange' : 'tag-green')}">Tồn: ${fmtNum(v.ton_kho_hien_tai)}</span>
           </div>
@@ -3437,11 +3989,12 @@ function renderVatTuView() {
   Object.entries(groups).forEach(([grp, items]) => {
     html += `<tr class="group-row"><td colspan="11">${escHtml(grp)} <span class="tag tag-blue" style="margin-left:6px;">${items.length}</span></td></tr>`;
     items.forEach(v => {
+      const fav = isFavVatTu(v.id);
       const tonColor = v.ton_kho_hien_tai <= 0 ? 'var(--red)' : (v.is_low ? 'var(--orange)' : 'var(--green)');
-      html += `<tr>
+      html += `<tr class="${fav ? 'vt-row-fav' : ''}">
         <td style="font-size:12px; color:var(--muted); font-weight:700;">${escHtml(v.id)}</td>
         <td class="grp-hideable">${getGroupBadgeHtml(v.nhom_vat_tu)}</td>
-        <td class="wrap-cell"><b>${escHtml(v.ten_vat_tu)}</b></td>
+        <td class="wrap-cell"><div style="display:flex; align-items:center; gap:5px;"><button type="button" class="vt-star-btn ${fav ? 'is-fav' : ''}" onclick="toggleFavVatTu('${escHtml(v.id)}', event)" title="${fav ? 'Bỏ đánh dấu hay dùng' : 'Đánh dấu hay dùng'}">${fav ? '★' : '☆'}</button><b class="${fav ? 'vt-name-fav' : ''}">${escHtml(v.ten_vat_tu)}</b></div></td>
         <td>${escHtml(v.don_vi_tinh)}</td>
         <td class="num">${fmtNum(v.ton_kho_dau_ky)}</td>
         <td class="num" style="color:var(--primary); font-weight:600;">${fmtNum(v.tong_nhap)}</td>
@@ -3752,6 +4305,9 @@ function setVoucherType(loai, autoCode = true) {
   refreshVoucherLinesStockHints();
 }
 
+let _vtPickerTargetRow = null;
+let _vtPickerTab = 'all';
+
 function setVoucherGroup(grp) {
   document.getElementById('vNhomVatTu').value = grp;
   document.querySelectorAll('#voucherGroupSeg .seg-btn').forEach(b => {
@@ -3759,21 +4315,139 @@ function setVoucherGroup(grp) {
     const cls = bg === 'Sản phẩm' ? 'active-sp' : (bg === 'Bao bì' ? 'active-bb' : 'active-hc');
     b.className = 'seg-btn' + (bg === grp ? ' ' + cls : '');
   });
-  // Refresh material dropdowns in existing rows
-  const rows = document.querySelectorAll('#voucherLinesWrap .ct-line-row');
-  rows.forEach(row => populateLineVatTuSelect(row.querySelector('.ct-vt-sel'), row.querySelector('.ct-vt-sel').value));
+  refreshAllVoucherLineButtons();
   refreshVoucherLinesStockHints();
 }
 
-function populateLineVatTuSelect(selEl, keepVal = '') {
+function renderVoucherLinePickBtn(row) {
+  const inp = row.querySelector('.ct-vt-sel');
+  const btn = row.querySelector('.vt-pick-btn');
+  if (!inp || !btn) return;
+  const vid = toStr(inp.value);
+  const v = vid ? state.vtMap[vid] : null;
+  if (!v) {
+    btn.className = 'vt-pick-btn placeholder';
+    btn.innerHTML = '<span class="vp-text">-- Chạm để chọn vật tư --</span>';
+    return;
+  }
+  const fav = isFavVatTu(v.id);
+  btn.className = 'vt-pick-btn' + (fav ? ' is-fav-sel' : '');
+  btn.innerHTML = `
+    ${fav ? '<span class="vp-star">★</span>' : ''}
+    <span class="vp-text">
+      <span class="${fav ? 'vt-name-fav' : ''}">${escHtml(v.ten_vat_tu)}</span>
+      <span class="vp-sub">${escHtml(v.don_vi_tinh)} • Tồn hiện tại: <b style="color:${v.ton_kho_hien_tai <= 0 ? 'var(--red)' : 'var(--green)'};">${fmtNum(v.ton_kho_hien_tai)}</b></span>
+    </span>`;
+}
+
+function refreshAllVoucherLineButtons() {
+  document.querySelectorAll('#voucherLinesWrap .ct-line-row').forEach(renderVoucherLinePickBtn);
+}
+
+function openVtPickerForRow(btnEl) {
+  _vtPickerTargetRow = btnEl.closest('.ct-line-row');
+  _vtPickerTab = 'all';
   const grp = document.getElementById('vNhomVatTu').value;
-  const items = state.vatTu
-    .filter(v => !grp || v.nhom_vat_tu === grp || v.id === keepVal)
-    .sort((a, b) => a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi'));
-  selEl.innerHTML = '<option value="">-- Chọn vật tư --</option>' + items.map(v =>
-    `<option value="${escHtml(v.id)}">${escHtml(v.ten_vat_tu)} [${escHtml(v.don_vi_tinh)} • Tồn: ${fmtNum(v.ton_kho_hien_tai)}]</option>`
-  ).join('');
-  if (keepVal) selEl.value = keepVal;
+  document.getElementById('vtPickerTitle').textContent = grp ? `Chọn vật tư — ${grp}` : 'Chọn vật tư';
+  const inp = document.getElementById('vtpSearchInput');
+  inp.value = '';
+  document.getElementById('vtpSearchClr').classList.remove('show');
+  updateVtPickerTabsUI();
+  renderVtPickerList();
+  openModal('modalVtPicker');
+  if (window.innerWidth > 900) setTimeout(() => inp.focus(), 60);
+}
+
+function setVtPickerTab(tab) {
+  _vtPickerTab = tab;
+  updateVtPickerTabsUI();
+  renderVtPickerList();
+}
+
+function updateVtPickerTabsUI() {
+  ['all', 'fav', 'instock'].forEach(t => {
+    const b = document.getElementById(`vtpTab_${t}`);
+    if (!b) return;
+    b.classList.toggle('active', _vtPickerTab === t);
+    b.classList.toggle('p-purple', t === 'fav' && _vtPickerTab === 'fav');
+  });
+}
+
+function clearVtPickerSearch() {
+  const inp = document.getElementById('vtpSearchInput');
+  inp.value = '';
+  document.getElementById('vtpSearchClr').classList.remove('show');
+  renderVtPickerList();
+  if (window.innerWidth > 900) inp.focus();
+}
+
+function renderVtPickerList() {
+  const grp = document.getElementById('vNhomVatTu').value;
+  const curId = _vtPickerTargetRow ? toStr(_vtPickerTargetRow.querySelector('.ct-vt-sel')?.value) : '';
+  const q = toStr(document.getElementById('vtpSearchInput')?.value).toLowerCase();
+  document.getElementById('vtpSearchClr')?.classList.toggle('show', q.length > 0);
+
+  const base = state.vatTu.filter(v => !grp || v.nhom_vat_tu === grp || v.id === curId);
+  const favTotal = base.filter(v => isFavVatTu(v.id)).length;
+  const favTabBtn = document.getElementById('vtpTab_fav');
+  if (favTabBtn) favTabBtn.innerHTML = `★ Hay dùng <span class="pill-cnt">${favTotal}</span>`;
+
+  const filtered = base.filter(v => {
+    if (_vtPickerTab === 'fav' && !isFavVatTu(v.id)) return false;
+    if (_vtPickerTab === 'instock' && v.ton_kho_hien_tai <= 0) return false;
+    if (q && !`${v.ten_vat_tu} ${v.id} ${v.don_vi_tinh}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const favItems = filtered.filter(v => isFavVatTu(v.id)).sort((a, b) => a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi'));
+  const otherItems = filtered.filter(v => !isFavVatTu(v.id)).sort((a, b) => a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi'));
+
+  const buildItemHtml = v => {
+    const fav = isFavVatTu(v.id);
+    const sel = v.id === curId;
+    const isZero = v.ton_kho_hien_tai <= 0;
+    return `<div class="vtp-item ${fav ? 'is-fav' : ''} ${sel ? 'is-selected' : ''}" onclick="selectVtFromPicker('${escHtml(v.id)}')">
+      <button type="button" class="vt-star-btn ${fav ? 'is-fav' : ''}" onclick="toggleFavVatTu('${escHtml(v.id)}', event)" title="${fav ? 'Bỏ sao' : 'Đánh dấu hay dùng'}">${fav ? '★' : '☆'}</button>
+      <div class="vtp-item-body">
+        <div class="vtp-item-name">${escHtml(v.ten_vat_tu)}</div>
+        <div class="vtp-item-meta">
+          <span>Mã: <b>${escHtml(v.id)}</b></span>
+          <span>• ĐVT: <b>${escHtml(v.don_vi_tinh)}</b></span>
+          <span class="vtp-stock-pill ${isZero ? 'zero' : ''}">Tồn: ${fmtNum(v.ton_kho_hien_tai)}</span>
+        </div>
+      </div>
+      ${sel ? '<span style="color:var(--teal); font-weight:800; font-size:16px;">✓</span>' : ''}
+    </div>`;
+  };
+
+  const wrap = document.getElementById('vtpListWrap');
+  if (!filtered.length) {
+    wrap.innerHTML = '<div style="padding:26px 12px; text-align:center; color:var(--muted); font-size:14px;">Không tìm thấy vật tư phù hợp.</div>';
+    return;
+  }
+
+  let html = '';
+  if (favItems.length) {
+    html += `<div class="vtp-sec-label"><span>★ Vật tư hay dùng (${favItems.length})</span><span>Nổi bật</span></div>`;
+    html += favItems.map(buildItemHtml).join('');
+  }
+  if (otherItems.length) {
+    if (favItems.length) html += `<div class="vtp-sec-label other"><span>Vật tư khác (${otherItems.length})</span></div>`;
+    html += otherItems.map(buildItemHtml).join('');
+  }
+  wrap.innerHTML = html;
+}
+
+function selectVtFromPicker(vtId) {
+  if (!_vtPickerTargetRow) return;
+  const inp = _vtPickerTargetRow.querySelector('.ct-vt-sel');
+  if (inp) inp.value = vtId;
+  renderVoucherLinePickBtn(_vtPickerTargetRow);
+  refreshVoucherLinesStockHints();
+  closeModal('modalVtPicker');
+  // Focus quantity input right away for super fast entry
+  const qtyInp = _vtPickerTargetRow.querySelector('.ct-qty-inp');
+  if (qtyInp && !qtyInp.value) setTimeout(() => qtyInp.focus(), 60);
 }
 
 function addVoucherLineRow(preset = {}) {
@@ -3781,14 +4455,17 @@ function addVoucherLineRow(preset = {}) {
   const row = document.createElement('div');
   row.className = 'ct-line-row';
   row.innerHTML = `
-    <div class="ct-vt-wrap"><select class="input ct-vt-sel" onchange="refreshVoucherLinesStockHints()"></select></div>
+    <div class="ct-vt-wrap">
+      <input type="hidden" class="ct-vt-sel" value="${escHtml(preset.vat_tu_id || '')}">
+      <button type="button" class="vt-pick-btn placeholder" onclick="openVtPickerForRow(this)"></button>
+    </div>
     <div><input type="number" step="any" min="0" class="input ct-qty-inp" placeholder="Số lượng" value="${preset.qty ?? ''}" oninput="refreshVoucherLinesStockHints()"></div>
     <div class="stock-hint-pill ct-stock-hint">—</div>
     <div class="ct-note-wrap"><input type="text" class="input ct-note-inp" placeholder="Ghi chú..." value="${escHtml(preset.ghi_chu || '')}"></div>
     <button type="button" class="btn btn-sm" style="color:var(--red); padding:6px 9px;" onclick="this.parentElement.remove(); refreshVoucherLinesStockHints();" title="Xóa dòng">×</button>
   `;
   wrap.appendChild(row);
-  populateLineVatTuSelect(row.querySelector('.ct-vt-sel'), preset.vat_tu_id || '');
+  renderVoucherLinePickBtn(row);
   refreshVoucherLinesStockHints();
 }
 
@@ -4359,7 +5036,7 @@ async function deleteMemberUser(uid, email) {
 function renderSettingsList() {
   const wrap = document.getElementById('settingsListWrap');
   if (!wrap) return;
-  const rows = state.settings.filter(s => s.loai_danh_muc !== 'Loại phiếu');
+  const rows = state.settings.filter(s => s.loai_danh_muc !== 'Loại phiếu' && s.loai_danh_muc !== 'Hệ thống');
   wrap.innerHTML = rows.map(s => `
     <span class="perm-chk-pill">
       <span style="color:var(--muted); font-size:11px;">${escHtml(s.loai_danh_muc)}:</span>
