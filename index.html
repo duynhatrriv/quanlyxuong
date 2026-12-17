@@ -1031,6 +1031,86 @@
     font-size: 11.5px; font-weight: 800; color: var(--muted); min-width: 112px; text-transform: uppercase;
   }
 
+
+  /* v4: Sticky Tên vật tư Column & Priority Stock Alert Highlight */
+  table.has-sticky-col {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  table.has-sticky-col th.sticky-col {
+    position: sticky; left: 0; top: 0; z-index: 5;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    box-shadow: 3px 0 6px -3px rgba(15, 23, 42, 0.14);
+  }
+  table.has-sticky-col td.sticky-col {
+    position: sticky; left: 0; z-index: 3;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    box-shadow: 3px 0 6px -3px rgba(15, 23, 42, 0.12);
+    min-width: 195px; max-width: 300px; white-space: normal;
+  }
+  table.has-sticky-col tr:hover td.sticky-col {
+    background: #f0fdfa;
+  }
+  body.dark-mode table.has-sticky-col tr:hover td.sticky-col {
+    background: #162535;
+  }
+  table.has-sticky-col tr.vt-row-fav td.sticky-col {
+    background: #faf6ff;
+  }
+  table.has-sticky-col tr.vt-row-fav:hover td.sticky-col {
+    background: #f3ecff;
+  }
+  body.dark-mode table.has-sticky-col tr.vt-row-fav td.sticky-col {
+    background: #1a182d;
+  }
+  tr.stock-row-out td {
+    background: #fef2f2;
+  }
+  table.has-sticky-col tr.stock-row-out td.sticky-col {
+    background: #fef2f2;
+    border-left: 3.5px solid var(--red);
+  }
+  table.has-sticky-col tr.stock-row-out:hover td,
+  table.has-sticky-col tr.stock-row-out:hover td.sticky-col {
+    background: #fee2e2;
+  }
+  body.dark-mode tr.stock-row-out td,
+  body.dark-mode table.has-sticky-col tr.stock-row-out td.sticky-col {
+    background: #271319;
+  }
+  tr.stock-row-low td {
+    background: #fff7ed;
+  }
+  table.has-sticky-col tr.stock-row-low td.sticky-col {
+    background: #fff7ed;
+    border-left: 3.5px solid var(--orange);
+  }
+  table.has-sticky-col tr.stock-row-low:hover td,
+  table.has-sticky-col tr.stock-row-low:hover td.sticky-col {
+    background: #ffedd5;
+  }
+  body.dark-mode tr.stock-row-low td,
+  body.dark-mode table.has-sticky-col tr.stock-row-low td.sticky-col {
+    background: #281b11;
+  }
+  tr.stock-row-idle td {
+    color: var(--muted);
+  }
+  .tag-muted {
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  }
+  .sticky-grp-lbl {
+    position: sticky; left: 10px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  @media (max-width: 680px) {
+    table.has-sticky-col th.sticky-col,
+    table.has-sticky-col td.sticky-col {
+      min-width: 145px; max-width: 175px; font-size: 12.5px;
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -1212,7 +1292,7 @@
       <div class="kpi-card orange">
         <div class="kpi-label">Cảnh báo tồn kho</div>
         <div id="hkLowStock" class="kpi-value">0</div>
-        <div class="kpi-sub">mặt hàng hết (=0) hoặc dưới mức tối thiểu</div>
+        <div class="kpi-sub">hàng có nhập/xuất đã hết (=0) hoặc sắp hết</div>
       </div>
     </div>
 
@@ -1503,10 +1583,10 @@
           <div class="card-title">Tổng nhập kho (theo bộ lọc) <span id="sumNhapCnt" class="tag tag-blue">0</span></div>
         </div>
         <div class="table-wrap" style="max-height:320px;">
-          <table>
+          <table class="has-sticky-col">
             <thead>
               <tr>
-                <th>Tên vật tư</th>
+                <th class="sticky-col">Tên vật tư</th>
                 <th>ĐVT</th>
                 <th class="num">Số lượng nhập</th>
                 <th class="num">Tỷ trọng</th>
@@ -1522,10 +1602,10 @@
           <div class="card-title">Tổng xuất kho (theo bộ lọc) <span id="sumXuatCnt" class="tag tag-red">0</span></div>
         </div>
         <div class="table-wrap" style="max-height:320px;">
-          <table>
+          <table class="has-sticky-col">
             <thead>
               <tr>
-                <th>Tên vật tư</th>
+                <th class="sticky-col">Tên vật tư</th>
                 <th>ĐVT</th>
                 <th class="num">Số lượng xuất</th>
                 <th class="num">Tỷ trọng</th>
@@ -1544,15 +1624,15 @@
         <input id="dashCtSearch" class="input" style="width:240px;" placeholder="Tìm mã phiếu, vật tư, đơn vị..." oninput="state.dashPage=1; renderDashTables()">
       </div>
       <div class="table-wrap" style="max-height:390px;">
-        <table>
+        <table class="has-sticky-col">
           <thead>
             <tr>
+              <th class="sticky-col">Tên vật tư</th>
               <th>Ngày thực hiện</th>
               <th>Mã phiếu</th>
               <th>Loại phiếu</th>
               <th class="grp-hideable">Nhóm</th>
               <th>Đơn vị cung cấp / Nhận</th>
-              <th>Tên vật tư</th>
               <th>ĐVT</th>
               <th class="num">SL Nhập</th>
               <th class="num">SL Xuất</th>
@@ -1568,15 +1648,22 @@
     <!-- Current Stock Summary Table -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Tồn kho hiện tại (phạm vi đang lọc) <span id="dashStockCount" class="tag tag-green">0</span></div>
-        <input id="dashStockSearch" class="input" style="width:230px;" placeholder="Tìm nhanh tên vật tư..." oninput="renderDashStockTable()">
+        <div class="card-title">
+          <span>Tồn kho hiện tại (phạm vi đang lọc)</span>
+          <span id="dashStockCount" class="tag tag-green">0</span>
+          <span id="dashStockAlertBadge" class="tag tag-red" style="display:none;">⚠ 0 cần chú ý</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button id="btnDashStockAlertOnly" type="button" class="pill-btn" onclick="toggleDashStockAlertOnly()">⚠ Chỉ xem hết / sắp hết</button>
+          <input id="dashStockSearch" class="input" style="width:220px;" placeholder="Tìm nhanh tên vật tư..." oninput="renderDashStockTable()">
+        </div>
       </div>
-      <div class="table-wrap" style="max-height:380px;">
-        <table>
+      <div class="table-wrap" style="max-height:395px;">
+        <table class="has-sticky-col">
           <thead>
             <tr>
+              <th class="sticky-col">Tên vật tư</th>
               <th class="grp-hideable">Nhóm</th>
-              <th>Tên vật tư</th>
               <th>ĐVT</th>
               <th class="num">Tồn đầu kỳ</th>
               <th class="num">Tổng nhập</th>
@@ -1617,12 +1704,12 @@
 
       <div id="vtCardsWrap" class="mobile-cards"></div>
       <div id="vtTableWrap" class="table-wrap" style="max-height:68vh;">
-        <table>
+        <table class="has-sticky-col">
           <thead>
             <tr>
+              <th class="sticky-col">Tên vật tư</th>
               <th>Mã VT</th>
               <th class="grp-hideable">Nhóm vật tư</th>
-              <th>Tên vật tư</th>
               <th>ĐVT</th>
               <th class="num">Tồn đầu kỳ</th>
               <th class="num">Tổng nhập</th>
@@ -2207,6 +2294,7 @@ const state = {
   },
   dashPage: 1,
   dashPageSize: 30,
+  dashStockAlertOnly: false,
   // Vat tu view filters & Favorites
   vtGroup: '',
   vtLowOnly: false,
@@ -2848,7 +2936,11 @@ function recomputeInventory() {
     v.tong_nhap = Number((nhapSum[v.id] || 0).toFixed(4));
     v.tong_xuat = Number((xuatSum[v.id] || 0).toFixed(4));
     v.ton_kho_hien_tai = Number(((Number(v.ton_kho_dau_ky) || 0) + v.tong_nhap - v.tong_xuat).toFixed(4));
-    v.is_low = (v.ton_kho_toi_thieu !== null && v.ton_kho_hien_tai <= v.ton_kho_toi_thieu) || v.ton_kho_hien_tai <= 0;
+    v.has_activity = (v.tong_nhap > 0) || (v.tong_xuat > 0);
+    v.has_both_io = (v.tong_nhap > 0) && (v.tong_xuat > 0);
+    v.is_out_active = v.has_activity && v.ton_kho_hien_tai <= 0;
+    v.is_low_warn = (v.ton_kho_toi_thieu !== null && v.ton_kho_hien_tai > 0 && v.ton_kho_hien_tai <= v.ton_kho_toi_thieu);
+    v.is_low = v.is_out_active || v.is_low_warn;
     state.vtMap[v.id] = v;
   });
 
@@ -2979,7 +3071,7 @@ function renderHomeView() {
 
   const wrap = document.getElementById('homeWidgetsWrap');
   const recentPh = state.phieu.slice().sort((a, b) => (b.ngay_thuc_hien || '').localeCompare(a.ngay_thuc_hien || '') || (b.ngay_tao || '').localeCompare(a.ngay_tao || '')).slice(0, 5);
-  const topLow = lowItems.slice().sort((a, b) => a.ton_kho_hien_tai - b.ton_kho_hien_tai).slice(0, 5);
+  const topLow = lowItems.slice().sort(compareStockPriority).slice(0, 5);
 
   wrap.innerHTML = `
     <div class="card" style="margin-bottom:0;">
@@ -3932,7 +4024,7 @@ function renderDashTables() {
   document.getElementById('sumXuatCnt').textContent = fmtNum(sX.list.length);
   document.getElementById('dashSumNhapBody').innerHTML = sN.list.length
     ? sN.list.map(x => { const fav = isFavVatTuByName(x.ten); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
-        <td class="wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
+        <td class="sticky-col wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
         <td>${escHtml(x.dvt)}</td>
         <td class="num" style="color:var(--primary); font-weight:800;">${fmtNum(x.val)}</td>
         <td class="num" style="color:var(--muted);">${sN.total > 0 ? ((x.val / sN.total) * 100).toFixed(1) : '0'}%</td>
@@ -3941,14 +4033,14 @@ function renderDashTables() {
 
   document.getElementById('dashSumXuatBody').innerHTML = sX.list.length
     ? sX.list.map(x => { const fav = isFavVatTuByName(x.ten); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
-        <td class="wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
+        <td class="sticky-col wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
         <td>${escHtml(x.dvt)}</td>
         <td class="num" style="color:var(--red); font-weight:800;">${fmtNum(x.val)}</td>
         <td class="num" style="color:var(--muted);">${sX.total > 0 ? ((x.val / sX.total) * 100).toFixed(1) : '0'}%</td>
       </tr>`; }).join('')
     : '<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--muted);">Không có dữ liệu xuất kho</td></tr>';
 
-  // 2. Detail ledger table
+  // 2. Detail ledger table (Tên vật tư frozen at col 1)
   const q = toStr(document.getElementById('dashCtSearch')?.value).toLowerCase();
   const filtered = q ? rows.filter(c => `${c.ma_phieu||''} ${c.ten_vat_tu} ${c.don_vi_cung_cap} ${c.nhom_vat_tu} ${c.ghi_chu}`.toLowerCase().includes(q)) : rows;
   document.getElementById('dashCtCount').textContent = fmtNum(filtered.length);
@@ -3958,45 +4050,112 @@ function renderDashTables() {
   const pageRows = filtered.slice(start, start + state.dashPageSize);
 
   document.getElementById('dashCtBody').innerHTML = pageRows.length
-    ? pageRows.map(c => `<tr>
+    ? pageRows.map(c => { const fav = isFavVatTu(c.vat_tu_id); return `<tr class="${fav ? 'vt-row-fav' : ''}">
+        <td class="sticky-col wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(c.ten_vat_tu)}</b></td>
         <td>${fmtDateVN(c.ngay_thuc_hien)}</td>
         <td><a href="javascript:void(0)" style="font-weight:800; color:var(--primary);" onclick="openVoucherView('${escHtml(c.xuat_nhap_ton_id)}')">${escHtml(c.ma_phieu || c.xuat_nhap_ton_id)}</a></td>
         <td>${getTypeBadgeHtml(c.loai_phieu)}</td>
         <td class="grp-hideable">${getGroupBadgeHtml(c.nhom_vat_tu)}</td>
         <td>${escHtml(c.don_vi_cung_cap)}</td>
-        <td class="wrap-cell"><b>${escHtml(c.ten_vat_tu)}</b></td>
         <td>${escHtml(c.don_vi_tinh)}</td>
         <td class="num" style="color:var(--primary); font-weight:700;">${c.so_luong_nhap > 0 ? fmtNum(c.so_luong_nhap) : ''}</td>
         <td class="num" style="color:var(--red); font-weight:700;">${c.so_luong_xuat > 0 ? fmtNum(c.so_luong_xuat) : ''}</td>
         <td class="wrap-cell" style="color:var(--muted);">${escHtml(c.ghi_chu)}</td>
-      </tr>`).join('')
+      </tr>`; }).join('')
     : '<tr><td colspan="10" style="text-align:center; padding:22px; color:var(--muted);">Không có giao dịch nào khớp bộ lọc.</td></tr>';
 
   renderPagination('dashCtPag', state.dashPage, totalPages, filtered.length, p => { state.dashPage = p; renderDashTables(); });
 }
 
+function getStockPriorityRank(v) {
+  if (v.is_out_active && v.has_both_io) return 0;      // 1A. Có cả nhập & xuất, hiện tại đang hết hàng (<= 0)
+  if (v.is_out_active) return 1;                       // 1B. Có phát sinh nhập hoặc xuất, hiện tại hết hàng (<= 0)
+  if (v.is_low_warn && v.has_activity) return 2;       // 2A. Có phát sinh nhập/xuất & đang cảnh báo sắp hết
+  if (v.is_low_warn) return 3;                         // 2B. Đang cảnh báo sắp hết (<= tồn tối thiểu)
+  if (v.ton_kho_hien_tai > 0) return 4;                // 3.  Còn hàng (> 0)
+  return 5;                                            // 4.  Chưa phát sinh (đầu kỳ = 0, nhập = 0, xuất = 0)
+}
+
+function compareStockPriority(a, b) {
+  const ra = getStockPriorityRank(a), rb = getStockPriorityRank(b);
+  if (ra !== rb) return ra - rb;
+  if (ra <= 1) {
+    // Trong nhóm hết hàng có phát sinh: xếp tổng lượng giao dịch (nhập + xuất) lớn nhất lên đầu
+    const actDiff = (b.tong_nhap + b.tong_xuat) - (a.tong_nhap + a.tong_xuat);
+    if (Math.abs(actDiff) > 1e-6) return actDiff;
+  } else if (ra <= 3) {
+    // Trong nhóm cảnh báo sắp hết: tỷ lệ tồn / mức tối thiểu thấp nhất lên đầu
+    const ratioA = a.ton_kho_toi_thieu > 0 ? a.ton_kho_hien_tai / a.ton_kho_toi_thieu : a.ton_kho_hien_tai;
+    const ratioB = b.ton_kho_toi_thieu > 0 ? b.ton_kho_hien_tai / b.ton_kho_toi_thieu : b.ton_kho_hien_tai;
+    if (Math.abs(ratioA - ratioB) > 1e-6) return ratioA - ratioB;
+  } else if (ra === 4) {
+    const grpCmp = a.nhom_vat_tu.localeCompare(b.nhom_vat_tu, 'vi');
+    if (grpCmp !== 0) return grpCmp;
+    return b.ton_kho_hien_tai - a.ton_kho_hien_tai;
+  }
+  return a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi');
+}
+
+function toggleDashStockAlertOnly() {
+  state.dashStockAlertOnly = !state.dashStockAlertOnly;
+  renderDashStockTable();
+}
+
 function renderDashStockTable() {
   const q = toStr(document.getElementById('dashStockSearch')?.value).toLowerCase();
-  const list = getFilteredVatTuForDash().filter(v => !q || `${v.id} ${v.ten_vat_tu} ${v.nhom_vat_tu}`.toLowerCase().includes(q))
-    .sort((a, b) => a.nhom_vat_tu.localeCompare(b.nhom_vat_tu, 'vi') || b.ton_kho_hien_tai - a.ton_kho_hien_tai);
+  const baseList = getFilteredVatTuForDash().filter(v => !q || `${v.id} ${v.ten_vat_tu} ${v.nhom_vat_tu}`.toLowerCase().includes(q));
+  const alertCnt = baseList.filter(v => v.is_out_active || v.is_low_warn).length;
+
+  const alertBadge = document.getElementById('dashStockAlertBadge');
+  if (alertBadge) {
+    alertBadge.style.display = alertCnt > 0 ? 'inline-flex' : 'none';
+    alertBadge.textContent = `⚠ ${fmtNum(alertCnt)} hết / sắp hết`;
+  }
+  const alertBtn = document.getElementById('btnDashStockAlertOnly');
+  if (alertBtn) {
+    alertBtn.classList.toggle('active', state.dashStockAlertOnly);
+    alertBtn.classList.toggle('p-red', state.dashStockAlertOnly);
+  }
+
+  const list = (state.dashStockAlertOnly ? baseList.filter(v => v.is_out_active || v.is_low_warn) : baseList)
+    .slice()
+    .sort(compareStockPriority);
+
   document.getElementById('dashStockCount').textContent = fmtNum(list.length);
   document.getElementById('dashStockBody').innerHTML = list.length
     ? list.map(v => {
-        const stTag = v.ton_kho_hien_tai <= 0
-          ? '<span class="tag tag-red">Hết hàng</span>'
-          : (v.is_low ? '<span class="tag tag-orange">Sắp hết</span>' : '<span class="tag tag-green">Còn hàng</span>');
-        return `<tr style="cursor:pointer;" onclick="openStockCard('${escHtml(v.id)}')">
+        const fav = isFavVatTu(v.id);
+        let rowCls = fav ? 'vt-row-fav' : '';
+        let stTag = '';
+        let tonColor = 'var(--green)';
+        if (v.is_out_active) {
+          rowCls = 'stock-row-out';
+          stTag = '<span class="tag tag-red">⚠ Hết hàng</span>';
+          tonColor = 'var(--red)';
+        } else if (v.is_low_warn) {
+          rowCls = 'stock-row-low';
+          stTag = `<span class="tag tag-orange">⚠ Sắp hết (≤ ${fmtNum(v.ton_kho_toi_thieu)})</span>`;
+          tonColor = 'var(--orange)';
+        } else if (v.ton_kho_hien_tai > 0) {
+          stTag = '<span class="tag tag-green">Còn hàng</span>';
+          tonColor = 'var(--green)';
+        } else {
+          rowCls = 'stock-row-idle';
+          stTag = '<span class="tag tag-muted">Chưa phát sinh</span>';
+          tonColor = 'var(--muted)';
+        }
+        return `<tr class="${rowCls}" style="cursor:pointer;" onclick="openStockCard('${escHtml(v.id)}')">
+          <td class="sticky-col wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(v.ten_vat_tu)}</b></td>
           <td class="grp-hideable">${getGroupBadgeHtml(v.nhom_vat_tu)}</td>
-          <td class="wrap-cell"><b>${escHtml(v.ten_vat_tu)}</b></td>
           <td>${escHtml(v.don_vi_tinh)}</td>
           <td class="num">${fmtNum(v.ton_kho_dau_ky)}</td>
-          <td class="num" style="color:var(--primary);">${fmtNum(v.tong_nhap)}</td>
-          <td class="num" style="color:var(--red);">${fmtNum(v.tong_xuat)}</td>
-          <td class="num" style="font-weight:800; color:${v.ton_kho_hien_tai <= 0 ? 'var(--red)' : 'var(--green)'};">${fmtNum(v.ton_kho_hien_tai)}</td>
+          <td class="num" style="color:var(--primary); font-weight:${v.tong_nhap > 0 ? '700' : '400'};">${fmtNum(v.tong_nhap)}</td>
+          <td class="num" style="color:var(--red); font-weight:${v.tong_xuat > 0 ? '700' : '400'};">${fmtNum(v.tong_xuat)}</td>
+          <td class="num" style="font-weight:800; color:${tonColor};">${fmtNum(v.ton_kho_hien_tai)}</td>
           <td>${stTag}</td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--muted);">Không có vật tư nào.</td></tr>';
+    : '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--muted);">Không có vật tư nào khớp điều kiện.</td></tr>';
 }
 
 function renderPagination(elId, page, totalPages, totalItems, onPage) {
@@ -4125,14 +4284,15 @@ function renderVatTuView() {
   }
   let html = '';
   Object.entries(groups).forEach(([grp, items]) => {
-    html += `<tr class="group-row"><td colspan="11">${escHtml(grp)} <span class="tag tag-blue" style="margin-left:6px;">${items.length}</span></td></tr>`;
+    html += `<tr class="group-row"><td colspan="11"><span class="sticky-grp-lbl">${escHtml(grp)} <span class="tag tag-blue">${items.length}</span></span></td></tr>`;
     items.forEach(v => {
       const fav = isFavVatTu(v.id);
-      const tonColor = v.ton_kho_hien_tai <= 0 ? 'var(--red)' : (v.is_low ? 'var(--orange)' : 'var(--green)');
-      html += `<tr class="${fav ? 'vt-row-fav' : ''}">
+      const rowAlertCls = v.is_out_active ? 'stock-row-out' : (v.is_low_warn ? 'stock-row-low' : (fav ? 'vt-row-fav' : ''));
+      const tonColor = v.is_out_active ? 'var(--red)' : (v.is_low_warn ? 'var(--orange)' : (v.ton_kho_hien_tai > 0 ? 'var(--green)' : 'var(--muted)'));
+      html += `<tr class="${rowAlertCls}">
+        <td class="sticky-col wrap-cell"><div style="display:flex; align-items:center; gap:5px;"><button type="button" class="vt-star-btn ${fav ? 'is-fav' : ''}" onclick="toggleFavVatTu('${escHtml(v.id)}', event)" title="${fav ? 'Bỏ đánh dấu hay dùng' : 'Đánh dấu hay dùng'}">${fav ? '★' : '☆'}</button><b class="${fav ? 'vt-name-fav' : ''}">${escHtml(v.ten_vat_tu)}</b></div></td>
         <td style="font-size:12px; color:var(--muted); font-weight:700;">${escHtml(v.id)}</td>
         <td class="grp-hideable">${getGroupBadgeHtml(v.nhom_vat_tu)}</td>
-        <td class="wrap-cell"><div style="display:flex; align-items:center; gap:5px;"><button type="button" class="vt-star-btn ${fav ? 'is-fav' : ''}" onclick="toggleFavVatTu('${escHtml(v.id)}', event)" title="${fav ? 'Bỏ đánh dấu hay dùng' : 'Đánh dấu hay dùng'}">${fav ? '★' : '☆'}</button><b class="${fav ? 'vt-name-fav' : ''}">${escHtml(v.ten_vat_tu)}</b></div></td>
         <td>${escHtml(v.don_vi_tinh)}</td>
         <td class="num">${fmtNum(v.ton_kho_dau_ky)}</td>
         <td class="num" style="color:var(--primary); font-weight:600;">${fmtNum(v.tong_nhap)}</td>
