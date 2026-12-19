@@ -1386,6 +1386,76 @@
     background: #1f1730;
   }
 
+
+  /* =====================================================================
+     v3.1 UPGRADE: SAME-DAY LOCK & MANAGER/STAFF REVIEW NOTES THREAD
+     ===================================================================== */
+  .lock-badge {
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 7.5px;
+    border-radius: 12px; font-size: 11px; font-weight: 700;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tr.ph-row-flag td { background: rgba(220, 38, 38, 0.055); }
+  table.has-sticky-col tr.ph-row-flag td.sticky-col {
+    background: #fef2f2; border-left: 3.5px solid var(--red);
+  }
+  body.dark-mode tr.ph-row-flag td,
+  body.dark-mode table.has-sticky-col tr.ph-row-flag td.sticky-col { background: #291319; }
+
+  tr.ph-row-req td { background: rgba(234, 88, 12, 0.06); }
+  table.has-sticky-col tr.ph-row-req td.sticky-col {
+    background: #fff7ed; border-left: 3.5px solid var(--orange);
+  }
+  body.dark-mode tr.ph-row-req td,
+  body.dark-mode table.has-sticky-col tr.ph-row-req td.sticky-col { background: #2a1c11; }
+
+  .m-card.ph-card-flag { border-color: rgba(220, 38, 38, 0.5); border-left: 4px solid var(--red); }
+  .m-card.ph-card-req  { border-color: rgba(234, 88, 12, 0.5); border-left: 4px solid var(--orange); }
+
+  .review-box {
+    margin-top: 14px; padding: 13px 14px; border-radius: 11px;
+    background: var(--bg); border: 1px solid var(--border);
+  }
+  .review-box-head {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+  }
+  .review-thread {
+    display: flex; flex-direction: column; gap: 8px; margin-bottom: 11px;
+    max-height: 220px; overflow-y: auto;
+  }
+  .review-msg {
+    padding: 9px 11px; border-radius: 9px; background: var(--card);
+    border: 1px solid var(--border); border-left: 3.5px solid var(--teal);
+    font-size: 13px;
+  }
+  .review-msg.t-flag { border-left-color: var(--red); background: #fff8f8; }
+  .review-msg.t-req  { border-left-color: var(--orange); background: #fffbf5; }
+  .review-msg.t-res  { border-left-color: var(--green); background: #f4fdf7; }
+  body.dark-mode .review-msg.t-flag { background: rgba(244, 63, 94, 0.11); }
+  body.dark-mode .review-msg.t-req  { background: rgba(251, 146, 60, 0.11); }
+  body.dark-mode .review-msg.t-res  { background: rgba(34, 197, 94, 0.11); }
+  .review-msg-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap;
+  }
+  .review-msg-text {
+    color: var(--text); white-space: pre-wrap; word-break: break-word; line-height: 1.45;
+  }
+  .lock-info-banner {
+    display: none; align-items: center; gap: 8px; padding: 8px 11px; margin-bottom: 11px;
+    border-radius: 9px; background: #fffbeb; border: 1px solid #fcd34d;
+    color: #92400e; font-size: 12.5px; font-weight: 600;
+  }
+  .lock-info-banner.show { display: flex; }
+  body.dark-mode .lock-info-banner {
+    background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d;
+  }
+  .nav-alert-dot {
+    background: var(--red) !important; color: #fff !important;
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -1541,7 +1611,7 @@
     Đăng xuất
   </button>
   <div class="app-ver-foot">
-    <span>Phiên bản <b id="sidebarVerLbl">v3.0</b></span>
+    <span>Phiên bản <b id="sidebarVerLbl">v3.1</b></span>
     <a href="javascript:void(0)" onclick="hardReloadApp()" style="color:var(--teal); text-decoration:none; font-weight:700;">Cập nhật mới</a>
   </div>
 </aside>
@@ -2107,7 +2177,11 @@
   <section id="view-phieu" class="view">
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Xuất và Nhập kho <span id="phieuTotalBadge" class="tag tag-green">0</span></div>
+        <div class="card-title">
+          <span>Xuất và Nhập kho</span>
+          <span id="phieuTotalBadge" class="tag tag-green">0</span>
+          <span id="phieuAlertBadge" class="tag tag-red" style="display:none; cursor:pointer;" onclick="togglePhReviewFilter('pending')">🚩 0 cần xử lý</span>
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <div class="view-switch">
             <button id="sw_ph_table" type="button" class="active" onclick="setListMode('ph','table')">Bảng</button>
@@ -2122,6 +2196,7 @@
         <div class="filter-toolbar-left">
           <div id="phTypePills" class="pill-bar"></div>
           <div id="phGroupPills" class="pill-bar grp-hideable"></div>
+          <div id="phReviewPills" class="pill-bar"></div>
         </div>
         <div class="filter-toolbar-right">
           <input id="phFrom" type="date" class="input" style="width:142px;" onchange="state.phPage=1; renderPhieuView()">
@@ -2142,8 +2217,8 @@
               <th>Đơn vị cung cấp / Nhận</th>
               <th>Chi tiết mặt hàng</th>
               <th>Chứng từ</th>
-              <th>Ghi chú</th>
-              <th>Người tạo / Ngày tạo</th>
+              <th>Ghi chú &amp; Kiểm tra</th>
+              <th>Người tạo / Trạng thái</th>
               <th>Thao tác</th>
             </tr>
           </thead>
@@ -2166,7 +2241,7 @@
         </div>
       </div>
       <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-        Mỗi tài khoản có thể giới hạn theo <b>Vai trò</b> (Admin / Thủ kho / Chỉ xem), <b>Nhóm vật tư</b> (VD: chỉ xem <i>Sản phẩm</i> sẽ tự ẩn bộ lọc nhóm), <b>Các mục hiển thị</b> và quyền <b>Sửa / Xóa / Xuất Excel</b> — bảo mật chặt ở cả giao diện lẫn máy chủ Supabase (RLS).
+        Mỗi tài khoản có thể giới hạn theo <b>Vai trò</b> (Admin / Quản lý xưởng / Thủ kho chỉ sửa trong ngày / Chỉ xem), <b>Nhóm vật tư</b> (VD: chỉ xem <i>Sản phẩm</i> sẽ tự ẩn bộ lọc nhóm), <b>Các mục hiển thị</b> và quyền <b>Sửa / Xóa / Xuất Excel</b> — bảo mật chặt ở cả giao diện lẫn máy chủ Supabase (RLS).
       </p>
       <div id="adminUsersList" style="font-size:13px; color:var(--muted);">Đang tải danh sách thành viên...</div>
     </div>
@@ -2379,6 +2454,8 @@
       <input type="hidden" id="vLoaiPhieu" value="Xuất kho">
       <input type="hidden" id="vNhomVatTu" value="Sản phẩm">
       <input type="hidden" id="vFileUrl" value="">
+      <div id="vEditorLockNotice" class="lock-info-banner"></div>
+      <div id="vReviewAlertBanner" class="lock-info-banner" style="background:var(--orange-light); border-color:var(--orange); color:var(--text); flex-direction:column; align-items:flex-start; gap:6px;"></div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:12px;">
         <div class="form-group">
@@ -2536,8 +2613,9 @@
     </div>
     <div class="modal-body">
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-        <button type="button" class="btn btn-sm" onclick="applyUserPreset('thukho')">Mẫu: Thủ kho (Toàn xưởng)</button>
-        <button type="button" class="btn btn-sm" onclick="applyUserPreset('viewer')">Mẫu: Lãnh đạo (Chỉ xem BI)</button>
+        <button type="button" class="btn btn-sm" onclick="applyUserPreset('thukho')">Mẫu: Thủ kho (Khóa cuối ngày)</button>
+        <button type="button" class="btn btn-sm" onclick="applyUserPreset('manager')">Mẫu: Quản lý xưởng</button>
+        <button type="button" class="btn btn-sm" onclick="applyUserPreset('viewer')">Mẫu: Chỉ xem BI</button>
         <button type="button" class="btn btn-sm" onclick="applyUserPreset('admin')">Mẫu: Admin</button>
       </div>
       <div class="form-grid">
@@ -2547,9 +2625,10 @@
         <div class="form-group">
           <label>Vai trò</label>
           <select id="nu_role" class="input">
-            <option value="editor">Thủ kho / Nhân viên (editor)</option>
-            <option value="viewer">Khách / Lãnh đạo chỉ xem (viewer)</option>
-            <option value="admin">Quản trị viên (admin)</option>
+            <option value="editor">Thủ kho / Nhân viên — chỉ sửa/xóa trong ngày (editor)</option>
+            <option value="manager">Quản lý xưởng — sửa mọi ngày &amp; kiểm tra phiếu (manager)</option>
+            <option value="viewer">Khách chỉ xem (viewer)</option>
+            <option value="admin">Quản trị viên toàn quyền (admin)</option>
           </select>
         </div>
       </div>
@@ -2651,7 +2730,7 @@
    1. CẤU HÌNH SUPABASE (Admin có thể dán cố định 2 dòng dưới đây sau khi tạo dự án,
       hoặc nhập trực tiếp ngay trên màn hình đăng nhập lần đầu)
    ========================================================================= */
-const APP_VERSION = 'v3.0 (BI Quản lý & Tối ưu)';
+const APP_VERSION = 'v3.1 (Khóa sổ cuối ngày & Ghi chú kiểm tra)';
 const DEFAULT_SUPABASE_URL = 'https://hyqtwbaybimqzxpwzkfb.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_VM26KOh1vT_KYuTdOX0-OA_uTBJ6Dm8';
 
@@ -2733,6 +2812,7 @@ const state = {
   // Phieu view filters
   phType: '',
   phGroup: '',
+  phReview: '',   // '' | 'pending' | 'flag_manager' | 'req_edit' | 'resolved'
   phPage: 1,
   phPageSize: 30,
   // Active voucher preview ID
@@ -2938,6 +3018,44 @@ function daysBetweenIso(d1, d2) {
   const t2 = Date.parse(d2 + 'T00:00:00Z');
   if (isNaN(t1) || isNaN(t2)) return null;
   return Math.round((t2 - t1) / 86400000);
+}
+
+
+function todayIsoVN() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const y = parts.find(p => p.type === 'year')?.value;
+    const m = parts.find(p => p.type === 'month')?.value;
+    const d = parts.find(p => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch (_) {}
+  return todayIso();
+}
+
+function toIsoDateVN(val) {
+  if (!val) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(val).trim())) return String(val).trim();
+  const dt = new Date(val);
+  if (isNaN(dt)) return toIsoDate(val);
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(dt);
+    const y = parts.find(p => p.type === 'year')?.value;
+    const m = parts.find(p => p.type === 'month')?.value;
+    const d = parts.find(p => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch (_) {}
+  return toIsoDate(dt);
+}
+
+function getReviewBadgeHtml(st) {
+  if (st === 'flag_manager') return '<span class="tag tag-red">🚩 QL báo bất thường</span>';
+  if (st === 'req_edit') return '<span class="tag tag-orange">📩 Yêu cầu chỉnh sửa</span>';
+  if (st === 'resolved') return '<span class="tag tag-green">✅ Đã xử lý</span>';
+  return '';
 }
 
 function todayIso() {
@@ -3292,9 +3410,39 @@ async function toggleFavVatTu(vtId, ev = null) {
    3. PHÂN QUYỀN & GIAO DIỆN THEO VAI TRÒ
    ========================================================================= */
 function isAdmin() { return !!(cloud.perm && cloud.perm.role === 'admin'); }
-function canEdit() { return isAdmin() || !!(cloud.perm && cloud.perm.can_edit); }
-function canDelete() { return isAdmin() || !!(cloud.perm && cloud.perm.can_delete); }
-function canExcel() { return isAdmin() || !!(cloud.perm && cloud.perm.can_export_excel); }
+function isManager() { return !!(cloud.perm && cloud.perm.role === 'manager'); }
+function isSupervisor() { return isAdmin() || isManager(); }
+function canEdit() { return isSupervisor() || !!(cloud.perm && cloud.perm.can_edit); }
+function canDelete() { return isSupervisor() || !!(cloud.perm && cloud.perm.can_delete); }
+function canExcel() { return isSupervisor() || !!(cloud.perm && cloud.perm.can_export_excel); }
+
+function isVoucherSameDay(p) {
+  if (!p) return false;
+  const todayVN = todayIsoVN();
+  const effDay = toIsoDate(p.ngay_thuc_hien);
+  if (effDay !== todayVN) return false;
+  if (p.ngay_tao) {
+    const createDayVN = toIsoDateVN(p.ngay_tao);
+    if (createDayVN && createDayVN !== todayVN) return false;
+  }
+  return true;
+}
+
+function canModifyVoucher(p) {
+  if (!canEdit()) return false;
+  if (isSupervisor()) return true;
+  return isVoucherSameDay(p);
+}
+
+function canDeleteVoucher(p) {
+  if (!canDelete()) return false;
+  if (isSupervisor()) return true;
+  return isVoucherSameDay(p);
+}
+
+function canSubmitReviewNote() {
+  return isSupervisor() || canEdit();
+}
 
 function getAllowedViews() {
   if (isAdmin()) return ALL_VIEWS.map(v => v.id);
@@ -3360,7 +3508,9 @@ function applyPermissionsToUI() {
     if (!admin && cloud.perm) {
       const grps = getAllowedGroups();
       const gTxt = grps.includes('*') ? 'Tất cả nhóm vật tư' : grps.join(', ');
-      const rTxt = edit ? 'Thủ kho / Nhân viên (được tạo & sửa)' : 'Chế độ Chỉ xem';
+      const rTxt = isManager()
+        ? 'Quản lý xưởng (sửa mọi ngày & kiểm tra phiếu)'
+        : (edit ? 'Thủ kho / Nhân viên (chỉ tạo/sửa/xóa trong ngày hôm nay)' : 'Chế độ Chỉ xem');
       banner.classList.add('show');
       banner.innerHTML = `<span>👤 <b>${escHtml(dispName)}</b> • Phạm vi: <b>${escHtml(gTxt)}</b> • ${escHtml(rTxt)}</span>
         <button type="button" class="btn btn-sm" onclick="openAccountModal()">Tài khoản</button>`;
@@ -3584,7 +3734,9 @@ async function loadAllDataFromCloud(showSpinner = false) {
       don_vi_cung_cap: toStr(r.don_vi_cung_cap),
       file_chung_tu: toStr(r.file_chung_tu),
       ghi_chu: toStr(r.ghi_chu),
-      nguoi_tao: toStr(r.nguoi_tao)
+      nguoi_tao: toStr(r.nguoi_tao),
+      review_status: toStr(r.review_status) || 'normal',
+      review_notes: Array.isArray(r.review_notes) ? r.review_notes : []
     }));
     state.ct = ct.map(r => ({
       ...r,
@@ -3791,7 +3943,10 @@ function setListMode(sec, mode) {
 
 function refreshAllViews() {
   document.getElementById('navCountVT').textContent = fmtNum(state.vatTu.length);
-  document.getElementById('navCountPhieu').textContent = fmtNum(state.phieu.length);
+  const pendRevCnt = state.phieu.filter(p => p.review_status === 'flag_manager' || p.review_status === 'req_edit').length;
+  const navPhEl = document.getElementById('navCountPhieu');
+  navPhEl.textContent = pendRevCnt > 0 ? `${fmtNum(state.phieu.length)} • 🚩${pendRevCnt}` : fmtNum(state.phieu.length);
+  navPhEl.classList.toggle('nav-alert-dot', pendRevCnt > 0);
   const meta = document.getElementById('homeSyncMeta');
   if (meta && cloud.lastSync) {
     meta.textContent = `● Trực tuyến Realtime • Đồng bộ lúc ${fmtDateTimeVN(cloud.lastSync)}`;
@@ -3825,8 +3980,31 @@ function renderHomeView() {
   const wrap = document.getElementById('homeWidgetsWrap');
   const recentPh = state.phieu.slice().sort((a, b) => (b.ngay_thuc_hien || '').localeCompare(a.ngay_thuc_hien || '') || (b.ngay_tao || '').localeCompare(a.ngay_tao || '')).slice(0, 5);
   const topLow = lowItems.slice().sort(compareStockPriority).slice(0, 5);
+  const pendingReviewPh = state.phieu
+    .filter(p => p.review_status === 'flag_manager' || p.review_status === 'req_edit')
+    .sort((a, b) => (b.ngay_thuc_hien || '').localeCompare(a.ngay_thuc_hien || ''));
 
-  wrap.innerHTML = `
+  const reviewWidgetHtml = pendingReviewPh.length ? `
+    <div class="card" style="margin-bottom:0; border-color:rgba(234,88,12,0.55); border-top:3px solid var(--red);">
+      <div class="card-header">
+        <div class="card-title" style="color:var(--red);">🚩 Phiếu bất thường / Chờ điều chỉnh (${fmtNum(pendingReviewPh.length)})</div>
+        <button type="button" class="btn btn-sm" onclick="state.phReview='pending'; switchView('phieu')">Xem tất cả</button>
+      </div>
+      <div class="hw-list">
+        ${pendingReviewPh.slice(0, 5).map(p => {
+          const lastNote = (p.review_notes || [])[p.review_notes.length - 1];
+          return `<div class="hw-item" onclick="openVoucherView('${escHtml(p.id)}')">
+            <div class="hw-main">
+              <div class="hw-title">${escHtml(p.ma_phieu || p.id)} — ${escHtml(p.don_vi_cung_cap || 'Nội bộ')}</div>
+              <div class="hw-sub">${fmtDateVN(p.ngay_thuc_hien)} • ${lastNote ? `${escHtml(lastNote.by)}: "${escHtml(truncStr(lastNote.text, 55))}"` : 'Cần kiểm tra'}</div>
+            </div>
+            ${getReviewBadgeHtml(p.review_status)}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  wrap.innerHTML = `${reviewWidgetHtml}
     <div class="card" style="margin-bottom:0;">
       <div class="card-header">
         <div class="card-title">⚠ Vật tư hết / tồn kho thấp (${fmtNum(lowItems.length)})</div>
@@ -5734,11 +5912,24 @@ function openStockCard(vtId) {
    ========================================================================= */
 function setPhType(t) { state.phType = (state.phType === t) ? '' : t; state.phPage = 1; renderPhieuView(); }
 function setPhGroup(g) { state.phGroup = (state.phGroup === g) ? '' : g; state.phPage = 1; renderPhieuView(); }
+function togglePhReviewFilter(mode) { state.phReview = (state.phReview === mode) ? '' : mode; state.phPage = 1; renderPhieuView(); }
 
 function renderPhieuView() {
   const lockedGrp = getLockedSingleGroup();
   const grps = getGroupNames();
   const gColor = g => g === 'Sản phẩm' ? 'p-blue' : (g === 'Bao bì' ? 'p-purple' : (g === 'Hóa chất' ? 'p-orange' : ''));
+  const sup = isSupervisor();
+
+  const baseForCnt = state.phieu.filter(p => !lockedGrp || p.nhom_vat_tu.toLowerCase() === lockedGrp.toLowerCase());
+  const cntFlag = baseForCnt.filter(p => p.review_status === 'flag_manager').length;
+  const cntReq = baseForCnt.filter(p => p.review_status === 'req_edit').length;
+  const cntPending = cntFlag + cntReq;
+
+  const alertBadge = document.getElementById('phieuAlertBadge');
+  if (alertBadge) {
+    alertBadge.style.display = cntPending > 0 ? 'inline-flex' : 'none';
+    alertBadge.textContent = `🚩 ${fmtNum(cntPending)} bất thường / chờ sửa`;
+  }
 
   document.getElementById('phTypePills').innerHTML = `
     <button type="button" class="pill-btn ${!state.phType ? 'active' : ''}" onclick="setPhType('')">Tất cả</button>
@@ -5748,6 +5939,15 @@ function renderPhieuView() {
   document.getElementById('phGroupPills').innerHTML =
     `<button type="button" class="pill-btn ${!state.phGroup ? 'active' : ''}" onclick="setPhGroup('')">Mọi nhóm</button>` +
     grps.map(g => `<button type="button" class="pill-btn ${state.phGroup === g ? 'active ' + gColor(g) : ''}" data-g="${escHtml(g)}" onclick="setPhGroup(this.dataset.g)">${escHtml(g)}</button>`).join('');
+
+  const revWrap = document.getElementById('phReviewPills');
+  if (revWrap) {
+    revWrap.innerHTML = `
+      <button type="button" class="pill-btn ${state.phReview==='pending' ? 'active p-red' : ''}" onclick="togglePhReviewFilter('pending')">🚩 Bất thường / Chờ sửa <span class="pill-cnt">${fmtNum(cntPending)}</span></button>
+      <button type="button" class="pill-btn ${state.phReview==='req_edit' ? 'active p-orange' : ''}" onclick="togglePhReviewFilter('req_edit')">📩 NV báo sai <span class="pill-cnt">${fmtNum(cntReq)}</span></button>
+      <button type="button" class="pill-btn ${state.phReview==='flag_manager' ? 'active p-red' : ''}" onclick="togglePhReviewFilter('flag_manager')">⚑ QL gắn cờ <span class="pill-cnt">${fmtNum(cntFlag)}</span></button>
+    `;
+  }
 
   // Index detail rows by voucher ID
   const ctByPh = {};
@@ -5764,11 +5964,15 @@ function renderPhieuView() {
     if (lockedGrp && p.nhom_vat_tu.toLowerCase() !== lockedGrp.toLowerCase()) return false;
     if (state.phType && p.loai_phieu !== state.phType) return false;
     if (state.phGroup && p.nhom_vat_tu !== state.phGroup) return false;
+    if (state.phReview === 'pending' && p.review_status !== 'flag_manager' && p.review_status !== 'req_edit') return false;
+    if (state.phReview === 'req_edit' && p.review_status !== 'req_edit') return false;
+    if (state.phReview === 'flag_manager' && p.review_status !== 'flag_manager') return false;
     if (fFrom && p.ngay_thuc_hien < fFrom) return false;
     if (fTo && p.ngay_thuc_hien > fTo) return false;
     if (q) {
       const itemsStr = (ctByPh[p.id] || []).map(x => x.ten_vat_tu).join(' ');
-      if (!`${p.ma_phieu} ${p.don_vi_cung_cap} ${p.nhom_vat_tu} ${p.ghi_chu} ${p.nguoi_tao} ${itemsStr}`.toLowerCase().includes(q)) return false;
+      const notesStr = (p.review_notes || []).map(n => n.text).join(' ');
+      if (!`${p.ma_phieu} ${p.don_vi_cung_cap} ${p.nhom_vat_tu} ${p.ghi_chu} ${p.nguoi_tao} ${itemsStr} ${notesStr}`.toLowerCase().includes(q)) return false;
     }
     return true;
   }).sort((a, b) => (b.ngay_thuc_hien || '').localeCompare(a.ngay_thuc_hien || '') || (b.ngay_tao || '').localeCompare(a.ngay_tao || ''));
@@ -5785,13 +5989,27 @@ function renderPhieuView() {
   document.getElementById('phCardsWrap').style.display = isCard ? 'flex' : 'none';
   document.getElementById('phTableWrap').style.display = isCard ? 'none' : 'block';
 
-  // Group page rows by ngay_thuc_hien
   const byDate = {};
   pageRows.forEach(p => {
     const dk = fmtDateVN(p.ngay_thuc_hien) || 'Không rõ ngày';
     if (!byDate[dk]) byDate[dk] = [];
     byDate[dk].push(p);
   });
+
+  const buildRowActionBtns = p => {
+    const canMod = canModifyVoucher(p);
+    const canDel = canDeleteVoucher(p);
+    const hasNotes = (p.review_notes || []).length > 0;
+    const revBtnLbl = sup
+      ? (p.review_status === 'req_edit' || p.review_status === 'flag_manager' ? '🚩 Xử lý' : '🚩 Ghi chú QL')
+      : (hasNotes ? '📩 Xem ghi chú' : '📩 Báo sai');
+    return `
+      <button class="btn btn-sm" onclick="openVoucherView('${escHtml(p.id)}')">Xem / In</button>
+      ${canSubmitReviewNote() ? `<button class="btn btn-sm" style="${(p.review_status==='flag_manager'||p.review_status==='req_edit') ? 'border-color:var(--orange); color:var(--orange);' : ''}" onclick="openVoucherView('${escHtml(p.id)}', true)">${revBtnLbl}</button>` : ''}
+      ${canMod ? `<button class="btn btn-sm" onclick="openVoucherModal('${escHtml(p.id)}')">Sửa</button>` : ''}
+      ${canDel ? `<button class="btn btn-danger btn-sm" onclick="deleteVoucher('${escHtml(p.id)}')">Xóa</button>` : ''}
+    `;
+  };
 
   if (isCard) {
     let ch = '';
@@ -5801,22 +6019,27 @@ function renderPhieuView() {
         const lines = ctByPh[p.id] || [];
         const sumQ = lines.reduce((s, x) => s + (p.loai_phieu === 'Nhập kho' ? x.so_luong_nhap : x.so_luong_xuat), 0);
         const firstItems = lines.slice(0, 2).map(x => `${x.ten_vat_tu} (${fmtNum(p.loai_phieu === 'Nhập kho' ? x.so_luong_nhap : x.so_luong_xuat)} ${x.don_vi_tinh})`).join(' • ');
-        ch += `<div class="m-card">
+        const isLocked = !isVoucherSameDay(p);
+        const lastNote = (p.review_notes || [])[p.review_notes.length - 1];
+        const cardCls = p.review_status === 'flag_manager' ? 'ph-card-flag' : (p.review_status === 'req_edit' ? 'ph-card-req' : '');
+        ch += `<div class="m-card ${cardCls}">
           <div class="m-card-top">
             <div>
               <div class="m-card-title">${escHtml(p.ma_phieu || p.id)} — ${escHtml(p.don_vi_cung_cap || 'Nội bộ')}</div>
-              <div class="m-card-sub">${getGroupBadgeHtml(p.nhom_vat_tu)} • ${lines.length} mặt hàng (Tổng SL: <b>${fmtNum(sumQ)}</b>)</div>
+              <div class="m-card-sub" style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:4px;">
+                ${getGroupBadgeHtml(p.nhom_vat_tu)}
+                <span>${lines.length} mặt hàng (Tổng: <b>${fmtNum(sumQ)}</b>)</span>
+                ${isLocked ? '<span class="lock-badge">🔒 Đã khóa sổ</span>' : '<span class="tag tag-teal">✎ Trong ngày</span>'}
+                ${getReviewBadgeHtml(p.review_status)}
+              </div>
             </div>
             ${getTypeBadgeHtml(p.loai_phieu)}
           </div>
           ${firstItems ? `<div style="font-size:12px; color:var(--text); background:var(--bg); padding:7px 9px; border-radius:8px;">${escHtml(firstItems)}${lines.length > 2 ? ` <i>(+${lines.length - 2} mặt hàng)</i>` : ''}</div>` : ''}
+          ${lastNote ? `<div style="font-size:12px; padding:6px 9px; border-radius:8px; background:var(--orange-light); color:var(--text);"><b>${escHtml(lastNote.by)}:</b> ${escHtml(truncStr(lastNote.text, 90))}</div>` : ''}
           <div class="m-foot">
             <span>${escHtml(p.nguoi_tao || '')} • ${fmtDateTimeVN(p.ngay_tao)}</span>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-sm" onclick="openVoucherView('${escHtml(p.id)}')">Xem / In</button>
-              <button class="btn btn-sm perm-edit-only" onclick="openVoucherModal('${escHtml(p.id)}')">Sửa</button>
-              <button class="btn btn-danger btn-sm perm-delete-only" onclick="deleteVoucher('${escHtml(p.id)}')">Xóa</button>
-            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">${buildRowActionBtns(p)}</div>
           </div>
         </div>`;
       });
@@ -5839,7 +6062,17 @@ function renderPhieuView() {
           const fileCell = p.file_chung_tu
             ? `<a href="${escHtml(p.file_chung_tu)}" target="_blank" rel="noopener" class="tag tag-teal" style="text-decoration:none;">📎 Xem tệp</a>`
             : '';
-          html += `<tr>
+          const isLocked = !isVoucherSameDay(p);
+          const revBadge = getReviewBadgeHtml(p.review_status);
+          const lastNote = (p.review_notes || [])[p.review_notes.length - 1];
+          const rowCls = p.review_status === 'flag_manager' ? 'ph-row-flag' : (p.review_status === 'req_edit' ? 'ph-row-req' : '');
+          const noteCellHtml = [
+            p.ghi_chu ? `<div style="color:var(--muted); font-size:12px;">${escHtml(p.ghi_chu)}</div>` : '',
+            revBadge ? `<div style="margin-top:3px;">${revBadge}</div>` : '',
+            lastNote ? `<div style="font-size:11.5px; color:var(--text); margin-top:2px;"><b>${escHtml(lastNote.by)}:</b> ${escHtml(truncStr(lastNote.text, 55))}</div>` : ''
+          ].filter(Boolean).join('');
+
+          html += `<tr class="${rowCls}">
             <td class="sticky-col ph-sticky-col"><a href="javascript:void(0)" style="font-weight:800; color:var(--primary);" onclick="openVoucherView('${escHtml(p.id)}')">${escHtml(p.ma_phieu || p.id)}</a></td>
             <td>${getTypeBadgeHtml(p.loai_phieu)}</td>
             <td class="grp-hideable">${getGroupBadgeHtml(p.nhom_vat_tu)}</td>
@@ -5847,13 +6080,9 @@ function renderPhieuView() {
             <td><b>${escHtml(p.don_vi_cung_cap)}</b></td>
             <td class="wrap-cell">${preview}</td>
             <td>${fileCell}</td>
-            <td class="wrap-cell" style="color:var(--muted); font-size:12px;">${escHtml(p.ghi_chu)}</td>
-            <td style="font-size:11.5px; color:var(--muted);">${escHtml(p.nguoi_tao)}<br>${fmtDateTimeVN(p.ngay_tao)}</td>
-            <td style="display:flex; gap:5px; align-items:center;">
-              <button class="btn btn-sm" onclick="openVoucherView('${escHtml(p.id)}')">Xem / In</button>
-              <button class="btn btn-sm perm-edit-only" onclick="openVoucherModal('${escHtml(p.id)}')">Sửa</button>
-              <button class="btn btn-danger btn-sm perm-delete-only" onclick="deleteVoucher('${escHtml(p.id)}')">Xóa</button>
-            </td>
+            <td class="wrap-cell">${noteCellHtml}</td>
+            <td style="font-size:11.5px; color:var(--muted);">${escHtml(p.nguoi_tao)}<br>${fmtDateTimeVN(p.ngay_tao)}<div style="margin-top:3px;">${isLocked ? '<span class="lock-badge">🔒 Đã khóa sổ</span>' : '<span class="tag tag-teal" style="font-size:10.5px;">✎ Trong ngày</span>'}</div></td>
+            <td style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${buildRowActionBtns(p)}</td>
           </tr>`;
         });
       });
@@ -6084,11 +6313,44 @@ function openVoucherModal(phieuId = null, presetVtId = null) {
   if (!canEdit()) { showToast('Tài khoản của bạn chỉ có quyền xem.', 'error'); return; }
   const isEdit = !!(phieuId && state.phieuMap[phieuId]);
   const p = isEdit ? state.phieuMap[phieuId] : {};
+  if (isEdit && !canModifyVoucher(p)) {
+    showToast('Phiếu đã qua ngày và tự khóa sổ. Hãy mở phiếu và gửi Ghi chú yêu cầu điều chỉnh lên Quản lý/Admin.', 'error');
+    openVoucherView(phieuId, true);
+    return;
+  }
   const lockedGrp = getLockedSingleGroup();
   const grps = getGroupNames();
+  const sup = isSupervisor();
 
   document.getElementById('modalVoucherTitle').textContent = isEdit ? `Chỉnh sửa phiếu ${p.ma_phieu || p.id}` : 'Tạo phiếu Xuất / Nhập kho';
   document.getElementById('vEditId').value = isEdit ? p.id : '';
+
+  // Render same-day policy notice for assigned staff (editor)
+  const lockNotice = document.getElementById('vEditorLockNotice');
+  if (lockNotice) {
+    if (!sup) {
+      lockNotice.classList.add('show');
+      lockNotice.innerHTML = `<span>🔒 <b>Quy định khóa sổ:</b> Bạn chỉ được tạo, sửa, xóa phiếu trong ngày hôm nay (<b>${fmtDateVN(todayIsoVN())}</b>). Qua 00:00 ngày mai phiếu sẽ tự khóa; nếu phát hiện sai sót sau ngày này, vui lòng gửi <i>Ghi chú yêu cầu điều chỉnh</i> để Quản lý/Admin xử lý.</span>`;
+    } else {
+      lockNotice.classList.remove('show');
+      lockNotice.innerHTML = '';
+    }
+  }
+
+  // Show pending review note banner when Admin/Manager edits a flagged/requested voucher
+  const revBanner = document.getElementById('vReviewAlertBanner');
+  if (revBanner) {
+    if (isEdit && sup && (p.review_status === 'req_edit' || p.review_status === 'flag_manager')) {
+      const lastN = (p.review_notes || [])[p.review_notes.length - 1];
+      revBanner.classList.add('show');
+      revBanner.innerHTML = `
+        <div>${getReviewBadgeHtml(p.review_status)} ${lastN ? `<b>${escHtml(lastN.by)} (${fmtDateTimeVN(lastN.at)}):</b> "${escHtml(lastN.text)}"` : ''}</div>
+        <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" id="vAutoResolveAfterEdit" checked> Tự động đánh dấu <b>✅ Đã xử lý</b> sau khi lưu chỉnh sửa phiếu này</label>`;
+    } else {
+      revBanner.classList.remove('show');
+      revBanner.innerHTML = '';
+    }
+  }
 
   // Render group toggle pills
   document.getElementById('voucherGroupSeg').innerHTML = grps.map(g =>
@@ -6105,7 +6367,20 @@ function openVoucherModal(phieuId = null, presetVtId = null) {
   setVoucherGroup(initGrp);
 
   document.getElementById('vMaPhieu').value = isEdit ? p.ma_phieu : suggestNextMaPhieu(initType);
-  document.getElementById('vNgay').value = isEdit ? p.ngay_thuc_hien : todayIso();
+  const ngayInp = document.getElementById('vNgay');
+  const todayVN = todayIsoVN();
+  ngayInp.value = isEdit ? p.ngay_thuc_hien : todayVN;
+  if (!sup) {
+    ngayInp.min = todayVN;
+    ngayInp.max = todayVN;
+    ngayInp.readOnly = true;
+    ngayInp.title = 'Thủ kho / Nhân viên chỉ được lập và sửa phiếu trong ngày hôm nay';
+  } else {
+    ngayInp.removeAttribute('min');
+    ngayInp.removeAttribute('max');
+    ngayInp.readOnly = false;
+    ngayInp.title = '';
+  }
   document.getElementById('vDonVi').value = isEdit ? p.don_vi_cung_cap : '';
   syncDonViClearBtn();
   document.getElementById('vGhiChu').value = isEdit ? p.ghi_chu : '';
@@ -6178,6 +6453,17 @@ async function saveVoucherForm() {
   const fileUrl = toStr(document.getElementById('vFileUrl').value);
 
   if (!maPhieu || !ngay) { showToast('Vui lòng nhập Mã phiếu và Ngày thực hiện.', 'error'); return; }
+  if (!isSupervisor()) {
+    const todayVN = todayIsoVN();
+    if (ngay !== todayVN) {
+      showToast(`Bạn chỉ được lập/sửa phiếu trong ngày hôm nay (${fmtDateVN(todayVN)}).`, 'error');
+      return;
+    }
+    if (editId && !canModifyVoucher(state.phieuMap[editId])) {
+      showToast('Phiếu đã qua ngày và tự động khóa sổ. Vui lòng gửi Ghi chú yêu cầu điều chỉnh lên Quản lý/Admin.', 'error');
+      return;
+    }
+  }
 
   // Kiểm tra trùng mã phiếu trước khi lưu
   const dup = state.phieu.find(p => p.id !== editId && toStr(p.ma_phieu).toLowerCase() === maPhieu.toLowerCase());
@@ -6283,6 +6569,19 @@ async function saveVoucherForm() {
     // Dọn file chứng từ cũ trên Storage nếu đã bị thay hoặc gỡ bỏ
     if (oldSavedFile && oldSavedFile !== fileUrl) removeStorageFileByUrl(oldSavedFile);
 
+    // Nếu Quản lý/Admin tích chọn tự động đánh dấu Đã xử lý sau khi sửa phiếu có yêu cầu/cờ
+    const autoRes = document.getElementById('vAutoResolveAfterEdit')?.checked;
+    if (editId && isSupervisor() && autoRes) {
+      try {
+        await cloud.client.rpc('add_voucher_review_note', {
+          p_phieu_id: phieuId,
+          p_status: 'resolved',
+          p_note: 'Đã kiểm tra và chỉnh sửa lại nội dung phiếu.',
+          p_author: author
+        });
+      } catch (_) {}
+    }
+
     closeModal('modalVoucher');
     await loadAllDataFromCloud(false);
     showToast(`Đã lưu phiếu ${maPhieu} (${lineRows.length} mặt hàng)${savedByRpc ? '' : ' • lưu chuẩn'}!`, 'success');
@@ -6294,9 +6593,12 @@ async function saveVoucherForm() {
 }
 
 async function deleteVoucher(phieuId) {
-  if (!canDelete()) { showToast('Bạn không có quyền xóa phiếu.', 'error'); return; }
   const p = state.phieuMap[phieuId];
   if (!p) return;
+  if (!canDeleteVoucher(p)) {
+    showToast(canDelete() ? 'Phiếu đã qua ngày và tự động khóa sổ, không thể xóa. Hãy gửi ghi chú yêu cầu Quản lý/Admin xử lý.' : 'Bạn không có quyền xóa phiếu.', 'error');
+    return;
+  }
   if (!confirm(`Xóa phiếu ${p.ma_phieu || p.id} (${p.loai_phieu}, ngày ${fmtDateVN(p.ngay_thuc_hien)}) và toàn bộ dòng vật tư bên trong?`)) return;
   try {
     markLocalWrite();
@@ -6310,14 +6612,22 @@ async function deleteVoucher(phieuId) {
   }
 }
 
-function openVoucherView(phieuId) {
+function openVoucherView(phieuId, focusReview = false) {
   const p = state.phieuMap[phieuId];
   if (!p) return;
   state.viewingVoucherId = phieuId;
   const lines = state.ct.filter(c => c.xuat_nhap_ton_id === phieuId);
   const sumQ = lines.reduce((s, c) => s + (p.loai_phieu === 'Nhập kho' ? c.so_luong_nhap : c.so_luong_xuat), 0);
+  const sup = isSupervisor();
+  const canMod = canModifyVoucher(p);
+  const isLocked = !isVoucherSameDay(p);
+
   document.getElementById('vvTitle').textContent = `${p.loai_phieu} — ${p.ma_phieu || p.id}`;
-  document.getElementById('btnVvEdit').onclick = () => { closeModal('modalVoucherView'); openVoucherModal(phieuId); };
+  const editBtn = document.getElementById('btnVvEdit');
+  if (editBtn) {
+    editBtn.style.display = canMod ? 'inline-flex' : 'none';
+    editBtn.onclick = () => { closeModal('modalVoucherView'); openVoucherModal(phieuId); };
+  }
 
   const fileHtml = p.file_chung_tu
     ? (/\.(png|jpe?g|webp|gif)$/i.test(p.file_chung_tu)
@@ -6325,14 +6635,49 @@ function openVoucherView(phieuId) {
       : `<div style="margin-top:10px;"><a href="${escHtml(p.file_chung_tu)}" target="_blank" class="btn btn-sm">📎 Mở file chứng từ</a></div>`)
     : '';
 
+  const notes = Array.isArray(p.review_notes) ? p.review_notes : [];
+  const roleLabel = r => r === 'admin' ? 'Admin' : (r === 'manager' ? 'Quản lý' : 'Nhân viên kho');
+  const typeLabel = t => t === 'flag_manager' ? '🚩 Báo bất thường' : (t === 'req_edit' ? '📩 Yêu cầu điều chỉnh' : (t === 'resolved' ? '✅ Đã xử lý' : '💬 Ghi chú'));
+  const msgCls = t => t === 'flag_manager' ? 't-flag' : (t === 'req_edit' ? 't-req' : (t === 'resolved' ? 't-res' : ''));
+
+  const threadHtml = notes.length
+    ? notes.map(n => `<div class="review-msg ${msgCls(n.type)}">
+        <div class="review-msg-meta">
+          <span><b>${escHtml(n.by || 'Người dùng')}</b> (${roleLabel(n.role)}) • <b>${typeLabel(n.type)}</b></span>
+          <span>${fmtDateTimeVN(n.at)}</span>
+        </div>
+        <div class="review-msg-text">${escHtml(n.text)}</div>
+      </div>`).join('')
+    : '<div style="font-size:12.5px; color:var(--muted); padding:6px 2px;">Chưa có ghi chú bất thường hay yêu cầu điều chỉnh nào cho phiếu này.</div>';
+
+  let reviewActionsHtml = '';
+  if (sup) {
+    reviewActionsHtml = `
+      <textarea id="vvReviewInput" class="input" rows="2" placeholder="Nhập ghi chú kiểm tra bất thường, hướng xử lý hoặc phản hồi cho nhân viên kho..."></textarea>
+      <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn btn-danger btn-sm" onclick="submitVoucherReviewNote('${escHtml(p.id)}','flag_manager')">🚩 Ghi chú bất thường</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="submitVoucherReviewNote('${escHtml(p.id)}','resolved')">✅ Đánh dấu đã xử lý</button>
+        ${p.review_status && p.review_status !== 'normal' ? `<button type="button" class="btn btn-sm" onclick="submitVoucherReviewNote('${escHtml(p.id)}','normal')">Bỏ gắn cờ (Bình thường)</button>` : ''}
+      </div>`;
+  } else if (canEdit()) {
+    reviewActionsHtml = `
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+        ${isLocked ? '🔒 Phiếu đã qua ngày và tự khóa sổ, bạn không thể tự sửa/xóa. Nếu phát hiện sai sót, hãy ghi rõ nội dung cần chỉnh bên dưới để Quản lý / Admin sửa lại:' : 'Nếu có điểm bất thường cần báo cáo Quản lý / Admin, hãy ghi chú bên dưới:'}
+      </div>
+      <textarea id="vvReviewInput" class="input" rows="2" placeholder="VD: Nhập nhầm số lượng CPNutri500g từ 50kg thành 500kg, nhờ Quản lý sửa lại giúp..."></textarea>
+      <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn btn-teal btn-sm" onclick="submitVoucherReviewNote('${escHtml(p.id)}','req_edit')">📩 Gửi ghi chú báo sai / Yêu cầu chỉnh sửa</button>
+      </div>`;
+  }
+
   document.getElementById('vvBody').innerHTML = `
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:8px; background:var(--bg); padding:11px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
       <div><span style="font-size:11px; color:var(--muted);">LOẠI PHIẾU</span><div>${getTypeBadgeHtml(p.loai_phieu)}</div></div>
       <div><span style="font-size:11px; color:var(--muted);">NHÓM VẬT TƯ</span><div>${getGroupBadgeHtml(p.nhom_vat_tu)}</div></div>
-      <div><span style="font-size:11px; color:var(--muted);">NGÀY THỰC HIỆN</span><div><b>${fmtDateVN(p.ngay_thuc_hien)}</b></div></div>
+      <div><span style="font-size:11px; color:var(--muted);">NGÀY THỰC HIỆN</span><div><b>${fmtDateVN(p.ngay_thuc_hien)}</b> ${isLocked ? '<span class="lock-badge">🔒 Đã khóa</span>' : '<span class="tag tag-teal">Trong ngày</span>'}</div></div>
       <div><span style="font-size:11px; color:var(--muted);">ĐƠN VỊ</span><div><b>${escHtml(p.don_vi_cung_cap || '—')}</b></div></div>
       <div><span style="font-size:11px; color:var(--muted);">NGƯỜI TẠO</span><div>${escHtml(p.nguoi_tao || '—')}</div></div>
-      <div><span style="font-size:11px; color:var(--muted);">GHI CHÚ</span><div>${escHtml(p.ghi_chu || '—')}</div></div>
+      <div><span style="font-size:11px; color:var(--muted);">GHI CHÚ PHIẾU</span><div>${escHtml(p.ghi_chu || '—')}</div></div>
     </div>
     <div class="table-wrap">
       <table>
@@ -6350,8 +6695,63 @@ function openVoucherView(phieuId) {
         </tbody>
       </table>
     </div>
-    ${fileHtml}`;
+    ${fileHtml}
+    <div class="review-box" id="vvReviewBox">
+      <div class="review-box-head">
+        <b style="font-size:13.5px;">📋 Kiểm tra bất thường &amp; Yêu cầu điều chỉnh</b>
+        ${getReviewBadgeHtml(p.review_status) || '<span class="tag tag-muted">Bình thường</span>'}
+      </div>
+      <div class="review-thread">${threadHtml}</div>
+      ${reviewActionsHtml}
+    </div>`;
   openModal('modalVoucherView');
+  if (focusReview) {
+    setTimeout(() => {
+      const el = document.getElementById('vvReviewInput') || document.getElementById('vvReviewBox');
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) el.focus(); }
+    }, 80);
+  }
+}
+
+async function submitVoucherReviewNote(phieuId, status) {
+  const inp = document.getElementById('vvReviewInput');
+  const noteText = toStr(inp?.value);
+  if ((status === 'flag_manager' || status === 'req_edit') && !noteText) {
+    showToast('Vui lòng nhập nội dung ghi chú bất thường / sai sót cần chỉnh sửa.', 'error');
+    inp?.focus();
+    return;
+  }
+  const finalNote = noteText || (status === 'resolved' ? 'Đã kiểm tra và xử lý xong.' : 'Chuyển trạng thái về bình thường.');
+  const author = toStr(cloud.perm?.display_name) || cloud.user?.email || 'Người dùng';
+  setLoading(true, 'Đang gửi ghi chú kiểm tra...');
+  try {
+    markLocalWrite();
+    const { error } = await cloud.client.rpc('add_voucher_review_note', {
+      p_phieu_id: phieuId,
+      p_status: status,
+      p_note: finalNote,
+      p_author: author
+    });
+    if (error) {
+      if (/add_voucher_review_note|42883|PGRST202|Could not find the function/i.test(error.message || error.code || '')) {
+        throw new Error('Cần chạy tệp supabase_upgrade_v3_1.sql trong SQL Editor của Supabase trước khi dùng tính năng Ghi chú kiểm tra.');
+      }
+      throw error;
+    }
+    await loadAllDataFromCloud(false);
+    openVoucherView(phieuId, false);
+    const msgMap = {
+      flag_manager: '🚩 Đã gắn cờ bất thường và lưu ghi chú Quản lý!',
+      req_edit: '📩 Đã gửi yêu cầu điều chỉnh lên Quản lý / Admin!',
+      resolved: '✅ Đã đánh dấu xử lý xong!',
+      normal: 'Đã đưa phiếu về trạng thái bình thường.'
+    };
+    showToast(msgMap[status] || 'Đã lưu ghi chú!', 'success');
+  } catch (err) {
+    showToast('Lỗi: ' + (err.message || err), 'error');
+  } finally {
+    setLoading(false);
+  }
 }
 
 function printCurrentVoucher() {
@@ -6414,7 +6814,7 @@ function printCurrentVoucher() {
    ========================================================================= */
 function openAccountModal() {
   document.getElementById('accEmail').textContent = cloud.user?.email || '—';
-  const rMap = { admin: 'Quản trị viên (Admin)', editor: 'Thủ kho / Nhân viên', viewer: 'Khách chỉ xem' };
+  const rMap = { admin: 'Quản trị viên (Admin)', manager: 'Quản lý xưởng (Sửa mọi ngày & Kiểm tra)', editor: 'Thủ kho / Nhân viên (Khóa cuối ngày)', viewer: 'Khách chỉ xem' };
   document.getElementById('accRole').textContent = rMap[cloud.perm?.role] || 'Thành viên';
   const grps = getAllowedGroups();
   document.getElementById('accGroups').textContent = grps.includes('*') ? 'Tất cả nhóm vật tư' : grps.join(', ');
@@ -6511,9 +6911,10 @@ function renderAdminUsersList() {
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
         <input class="input pu-name" style="width:190px;" value="${escHtml(u.display_name || '')}" placeholder="Tên hiển thị">
-        <select class="input pu-role" style="width:200px;" ${isSelf ? 'disabled' : ''}>
+        <select class="input pu-role" style="width:235px;" ${isSelf ? 'disabled' : ''}>
           <option value="admin" ${u.role==='admin'?'selected':''}>Quản trị viên (admin)</option>
-          <option value="editor" ${u.role==='editor'?'selected':''}>Thủ kho / Nhân viên (editor)</option>
+          <option value="manager" ${u.role==='manager'?'selected':''}>Quản lý xưởng (manager)</option>
+          <option value="editor" ${u.role==='editor'?'selected':''}>Thủ kho — khóa cuối ngày (editor)</option>
           <option value="viewer" ${u.role==='viewer'?'selected':''}>Khách chỉ xem (viewer)</option>
         </select>
         <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" class="pu-edit" ${u.can_edit?'checked':''}> Tạo/Sửa</label>
@@ -6541,9 +6942,10 @@ async function saveUserPermCard(uid) {
   if (!card) return;
   const role = card.querySelector('.pu-role').value;
   const display_name = toStr(card.querySelector('.pu-name').value);
-  const can_edit = role === 'admin' ? true : card.querySelector('.pu-edit').checked;
-  const can_delete = role === 'admin' ? true : card.querySelector('.pu-del').checked;
-  const can_export_excel = role === 'admin' ? true : card.querySelector('.pu-excel').checked;
+  const isSupRole = (role === 'admin' || role === 'manager');
+  const can_edit = isSupRole ? true : card.querySelector('.pu-edit').checked;
+  const can_delete = isSupRole ? true : card.querySelector('.pu-del').checked;
+  const can_export_excel = isSupRole ? true : card.querySelector('.pu-excel').checked;
   let allowed_groups = Array.from(card.querySelectorAll('.pu-grp:checked')).map(i => i.value);
   if (role === 'admin' || allowed_groups.includes('*') || !allowed_groups.length) allowed_groups = ['*'];
   let allowed_views = Array.from(card.querySelectorAll('.pu-view:checked')).map(i => i.value);
@@ -6584,7 +6986,10 @@ function applyUserPreset(preset) {
   const cDel = document.getElementById('nu_del');
   const cXls = document.getElementById('nu_excel');
   if (preset === 'thukho') {
-    roleSel.value = 'editor'; cEdit.checked = true; cDel.checked = false; cXls.checked = true;
+    roleSel.value = 'editor'; cEdit.checked = true; cDel.checked = true; cXls.checked = true;
+    document.querySelectorAll('.nu-view').forEach(c => c.checked = true);
+  } else if (preset === 'manager') {
+    roleSel.value = 'manager'; cEdit.checked = true; cDel.checked = true; cXls.checked = true;
     document.querySelectorAll('.nu-view').forEach(c => c.checked = true);
   } else if (preset === 'viewer') {
     roleSel.value = 'viewer'; cEdit.checked = false; cDel.checked = false; cXls.checked = true;
@@ -7134,11 +7539,16 @@ async function exportVouchersExcel() {
     setLoading(true, 'Đang xuất Excel Phiếu...');
     await ensureXlsxLoaded();
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.phieu.map(p => ({
-      id: p.id, ma_phieu: p.ma_phieu, loai_phieu: p.loai_phieu, nhom_vat_tu: p.nhom_vat_tu,
-      ngay_thuc_hien: fmtDateVN(p.ngay_thuc_hien), don_vi_cung_cap: p.don_vi_cung_cap,
-      file_chung_tu: p.file_chung_tu, ghi_chu: p.ghi_chu, nguoi_tao: p.nguoi_tao
-    }))), 'XUAT_NHAP_TON');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.phieu.map(p => {
+      const lastN = (p.review_notes || [])[(p.review_notes || []).length - 1];
+      return {
+        id: p.id, ma_phieu: p.ma_phieu, loai_phieu: p.loai_phieu, nhom_vat_tu: p.nhom_vat_tu,
+        ngay_thuc_hien: fmtDateVN(p.ngay_thuc_hien), don_vi_cung_cap: p.don_vi_cung_cap,
+        file_chung_tu: p.file_chung_tu, ghi_chu: p.ghi_chu, nguoi_tao: p.nguoi_tao,
+        trang_thai_kiem_tra: p.review_status === 'flag_manager' ? 'QL báo bất thường' : (p.review_status === 'req_edit' ? 'NV yêu cầu sửa' : (p.review_status === 'resolved' ? 'Đã xử lý' : 'Bình thường')),
+        ghi_chu_kiem_tra_moi_nhat: lastN ? `${lastN.by}: ${lastN.text}` : ''
+      };
+    })), 'XUAT_NHAP_TON');
     XLSX.writeFile(wb, `PHIEU_XNT_${todayIso()}.xlsx`);
   } catch (err) {
     showToast('Lỗi xuất Excel: ' + (err.message || err), 'error');
