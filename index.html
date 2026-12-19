@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230f766e%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230369a1%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2715%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cpath%20d%3D%27M12%2028L32%2014L52%2028%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%274.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M16%2028v19a3%203%200%200%200%203%203h26a3%203%200%200%200%203-3V28L32%2016Z%27%20fill%3D%27%23f0fdfa%27%2F%3E%3Crect%20x%3D%2721%27%20y%3D%2728%27%20width%3D%2722%27%20height%3D%2722%27%20rx%3D%273%27%20fill%3D%27%230f172a%27%2F%3E%3Cpolygon%20points%3D%2732%2C31%2039%2C35%2032%2C39%2025%2C35%27%20fill%3D%27%23fff%27%2F%3E%3Cpolygon%20points%3D%2725%2C35%2032%2C39%2032%2C47%2025%2C43%27%20fill%3D%27%232dd4bf%27%2F%3E%3Cpolygon%20points%3D%2739%2C35%2032%2C39%2032%2C47%2039%2C43%27%20fill%3D%27%230284c7%27%2F%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%2745%27%20r%3D%278%27%20fill%3D%27%23f97316%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.5%27%2F%3E%3Crect%20x%3D%2742.5%27%20y%3D%2745%27%20width%3D%271.8%27%20height%3D%273.5%27%20rx%3D%270.6%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2745.1%27%20y%3D%2743%27%20width%3D%271.8%27%20height%3D%275.5%27%20rx%3D%270.6%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2747.7%27%20y%3D%2741%27%20width%3D%271.8%27%20height%3D%277.5%27%20rx%3D%270.6%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<!-- SheetJS được tải lười (lazy-load) tự động khi bấm Nạp/Xuất Excel để tăng tốc mở app -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <style>
@@ -1340,6 +1340,52 @@
     #modalPartnerPicker .modal { max-height: 86dvh; }
   }
 
+
+  /* =====================================================================
+     v3 UPGRADE: MANAGERIAL BI, PERIOD XNT, DEAD STOCK & DAYS OF SUPPLY
+     ===================================================================== */
+  .kpi-unit-break {
+    display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px;
+    font-size: 11.5px; font-weight: 700; color: var(--teal); line-height: 1.35;
+  }
+  .kpi-unit-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 6px; border-radius: 6px; background: var(--bg);
+    border: 1px solid var(--border); color: var(--text); font-variant-numeric: tabular-nums;
+  }
+  .seg-mini {
+    display: inline-flex; background: var(--bg); padding: 2px; border-radius: 7px;
+    border: 1px solid var(--border); gap: 2px;
+  }
+  .seg-mini button {
+    border: none; background: transparent; padding: 3px 8px; border-radius: 5px;
+    font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.12s;
+  }
+  .seg-mini button.active {
+    background: var(--card); color: var(--teal); box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .period-xnt-banner {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 7px 12px; margin-bottom: 10px; border-radius: 9px;
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 12px; font-weight: 700;
+  }
+  .period-xnt-banner.show { display: flex; }
+  body.dark-mode .period-xnt-banner {
+    background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #bae6fd;
+  }
+  .app-ver-foot {
+    margin-top: 14px; padding: 10px 12px 4px; border-top: 1px dashed var(--border);
+    font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between;
+  }
+  tr.stock-row-dead td { background: rgba(124, 58, 237, 0.055); }
+  table.has-sticky-col tr.stock-row-dead td.sticky-col {
+    background: #f5f3ff; border-left: 3.5px solid var(--purple);
+  }
+  body.dark-mode tr.stock-row-dead td,
+  body.dark-mode table.has-sticky-col tr.stock-row-dead td.sticky-col {
+    background: #1f1730;
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -1494,6 +1540,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
     Đăng xuất
   </button>
+  <div class="app-ver-foot">
+    <span>Phiên bản <b id="sidebarVerLbl">v3.0</b></span>
+    <a href="javascript:void(0)" onclick="hardReloadApp()" style="color:var(--teal); text-decoration:none; font-weight:700;">Cập nhật mới</a>
+  </div>
 </aside>
 
 <!-- MAIN CONTENT -->
@@ -1582,7 +1632,7 @@
         </div>
       </div>
 
-      <!-- Quick Date Presets & Group Pills -->
+      <!-- Quick Date Presets, Group, Type & Unit Pills -->
       <div class="filter-strip-row">
         <div class="filter-strip-group grp-hideable">
           <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Nhóm vật tư</div>
@@ -1593,6 +1643,10 @@
           <div id="dashTypePills" class="pill-bar"></div>
         </div>
         <div class="filter-strip-group">
+          <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Đơn vị tính (ĐVT)</div>
+          <div id="dashUnitPills" class="pill-bar"></div>
+        </div>
+        <div class="filter-strip-group">
           <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Khoảng thời gian nhanh</div>
           <div id="dashDatePresetPills" class="pill-bar">
             <button type="button" class="pill-btn active" data-preset="all" onclick="setDashDatePreset('all')">Tất cả</button>
@@ -1600,6 +1654,8 @@
             <button type="button" class="pill-btn" data-preset="30d" onclick="setDashDatePreset('30d')">30 ngày</button>
             <button type="button" class="pill-btn" data-preset="this_month" onclick="setDashDatePreset('this_month')">Tháng này</button>
             <button type="button" class="pill-btn" data-preset="prev_month" onclick="setDashDatePreset('prev_month')">Tháng trước</button>
+            <button type="button" class="pill-btn" data-preset="this_quarter" onclick="setDashDatePreset('this_quarter')">Quý này</button>
+            <button type="button" class="pill-btn" data-preset="this_year" onclick="setDashDatePreset('this_year')">Năm nay</button>
           </div>
         </div>
       </div>
@@ -1654,23 +1710,27 @@
     <!-- Dashboard KPIs -->
     <div class="kpi-grid">
       <div class="kpi-card blue">
-        <div class="kpi-label">Tổng số lượng Nhập</div>
+        <div class="kpi-label">Tổng Nhập kho</div>
         <div id="dkTongNhap" class="kpi-value">0</div>
+        <div id="dkNhapUnitBreak" class="kpi-unit-break"></div>
         <div id="dkNhapSub" class="kpi-sub">0 dòng nhập • 0 phiếu</div>
       </div>
       <div class="kpi-card red">
-        <div class="kpi-label">Tổng số lượng Xuất</div>
+        <div class="kpi-label">Tổng Xuất kho</div>
         <div id="dkTongXuat" class="kpi-value">0</div>
+        <div id="dkXuatUnitBreak" class="kpi-unit-break"></div>
         <div id="dkXuatSub" class="kpi-sub">0 dòng xuất • 0 phiếu</div>
       </div>
       <div class="kpi-card green">
         <div class="kpi-label">Chênh lệch (Nhập − Xuất)</div>
         <div id="dkChenhLech" class="kpi-value">0</div>
+        <div id="dkChenhUnitBreak" class="kpi-unit-break"></div>
         <div id="dkChenhSub" class="kpi-sub">trong phạm vi đang lọc</div>
       </div>
       <div class="kpi-card purple">
-        <div class="kpi-label">Tồn kho hiện tại (phạm vi lọc)</div>
+        <div class="kpi-label" id="dkTonTitle">Tồn kho hiện tại (phạm vi lọc)</div>
         <div id="dkTonHienTai" class="kpi-value">0</div>
+        <div id="dkTonUnitBreak" class="kpi-unit-break"></div>
         <div id="dkTonSub" class="kpi-sub">0 mặt hàng đang có tồn</div>
       </div>
     </div>
@@ -1678,33 +1738,65 @@
     <!-- Chart Controls -->
     <div class="charts-toolbar">
       <div style="font-size:13.5px; font-weight:800; display:flex; align-items:center; gap:8px;">
-        <span>📊 Biểu đồ trực quan (nhấp trực tiếp vào cột / thanh / miếng để lọc chéo toàn trang)</span>
+        <span>📊 Biểu đồ Quản lý trực quan (nhấp cột / thanh / miếng để lọc chéo toàn trang)</span>
       </div>
-      <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
-        <label class="toggle-pill"><input type="checkbox" id="optMultiChart"> Chọn nhiều mục khi nhấp</label>
-        <label class="toggle-pill"><input type="checkbox" id="optShowLabels" checked onchange="renderAllCharts()"> Hiện số liệu trên cột</label>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--muted);">
+          <span>Đo theo:</span>
+          <div class="seg-mini">
+            <button type="button" id="mMode_qty" class="active" onclick="setDashMetricMode('qty')">Số lượng</button>
+            <button type="button" id="mMode_tx" onclick="setDashMetricMode('tx')">Số phiếu</button>
+          </div>
+        </div>
+        <label class="toggle-pill"><input type="checkbox" id="optMultiChart"> Chọn nhiều mục</label>
+        <label class="toggle-pill"><input type="checkbox" id="optShowLabels" checked onchange="renderAllCharts()"> Hiện số trên cột</label>
       </div>
     </div>
 
-    <!-- Smart Unit-Mix Notice (when viewing All Groups together) -->
+    <!-- Smart Unit-Mix Notice -->
     <div id="dashUnitMixNote" class="unit-mix-note"></div>
 
-    <!-- 6 Cross-Interactive Charts (Separated Daily Nhập & Daily Xuất for crystal clarity) -->
+    <!-- 8 Cross-Interactive Managerial Charts -->
     <div class="charts-grid">
-      <!-- Chart 1A: Nhập kho theo Ngày (Independent Y-axis, Zero Overlap) -->
+      <!-- Chart 0 (WIDE): Xu hướng Nhập - Xuất & Chênh lệch ròng theo Tháng -->
+      <div id="card_cMonthTrend" class="chart-card chart-wide" style="--accent: linear-gradient(90deg, #0d9488, #0284c7, #ea580c);">
+        <div class="chart-head">
+          <div>
+            <h4>
+              <span class="chart-dot" style="background:#0d9488;"></span>
+              <span>Xu hướng Nhập – Xuất &amp; Chênh lệch ròng theo Tháng</span>
+              <button id="clr_cMonthTrend" type="button" class="chart-clear-chip" onclick="clearChartFilter('thang')"></button>
+            </h4>
+            <div id="sub_cMonthTrend" class="chart-sub">Đang tải...</div>
+          </div>
+          <div class="chart-actions">
+            <button class="chart-btn" onclick="downloadChartPng('cMonthTrend','Xu_Huong_Nhap_Xuat_Theo_Thang')">PNG</button>
+            <button class="chart-btn" onclick="expandChart('cMonthTrend','Xu hướng Nhập – Xuất theo Tháng')">Mở rộng</button>
+          </div>
+        </div>
+        <div class="chart-readout" id="ro_cMonthTrend"></div>
+        <div class="chart-box"><canvas id="cMonthTrend"></canvas></div>
+      </div>
+
+      <!-- Chart 1A: Nhập kho theo Ngày / Tuần / Tháng -->
       <div id="card_cNhapDay" class="chart-card daily-card" style="--accent: linear-gradient(90deg, #0284c7, #38bdf8);">
         <div class="chart-head">
           <div>
             <h4>
               <span class="chart-dot" style="background:#0284c7;"></span>
-              <span>Nhập kho theo Ngày</span>
+              <span id="title_cNhapDay">Nhập kho theo Ngày</span>
               <button id="clr_cNhapDay" type="button" class="chart-clear-chip" onclick="clearChartFilter('ngay')"></button>
             </h4>
             <div id="sub_cNhapDay" class="chart-sub">Đang tải...</div>
           </div>
           <div class="chart-actions">
-            <button class="chart-btn" onclick="downloadChartPng('cNhapDay','Nhap_Kho_Theo_Ngay')">PNG</button>
-            <button class="chart-btn" onclick="expandChart('cNhapDay','Nhập kho theo Ngày')">Mở rộng</button>
+            <div class="seg-mini">
+              <button type="button" data-grain="day" class="grain-btn active" onclick="setTrendGrain('day')">Ngày</button>
+              <button type="button" data-grain="week" class="grain-btn" onclick="setTrendGrain('week')">Tuần</button>
+              <button type="button" data-grain="month" class="grain-btn" onclick="setTrendGrain('month')">Tháng</button>
+            </div>
+            <button class="chart-btn" onclick="downloadChartPng('cNhapDay','Nhap_Kho_Theo_Ky')">PNG</button>
+            <button class="chart-btn" onclick="expandChart('cNhapDay', document.getElementById('title_cNhapDay').textContent)">Mở rộng</button>
           </div>
         </div>
         <div class="chart-readout" id="ro_cNhapDay"></div>
@@ -1712,20 +1804,25 @@
         <div id="hint_cNhapDay" class="chart-scroll-hint"></div>
       </div>
 
-      <!-- Chart 1B: Xuất kho theo Ngày (Independent Y-axis, Zero Overlap) -->
+      <!-- Chart 1B: Xuất kho theo Ngày / Tuần / Tháng -->
       <div id="card_cXuatDay" class="chart-card daily-card" style="--accent: linear-gradient(90deg, #dc2626, #fb923c);">
         <div class="chart-head">
           <div>
             <h4>
               <span class="chart-dot" style="background:#ea580c;"></span>
-              <span>Xuất kho theo Ngày</span>
+              <span id="title_cXuatDay">Xuất kho theo Ngày</span>
               <button id="clr_cXuatDay" type="button" class="chart-clear-chip" onclick="clearChartFilter('ngay')"></button>
             </h4>
             <div id="sub_cXuatDay" class="chart-sub">Đang tải...</div>
           </div>
           <div class="chart-actions">
-            <button class="chart-btn" onclick="downloadChartPng('cXuatDay','Xuat_Kho_Theo_Ngay')">PNG</button>
-            <button class="chart-btn" onclick="expandChart('cXuatDay','Xuất kho theo Ngày')">Mở rộng</button>
+            <div class="seg-mini">
+              <button type="button" data-grain="day" class="grain-btn active" onclick="setTrendGrain('day')">Ngày</button>
+              <button type="button" data-grain="week" class="grain-btn" onclick="setTrendGrain('week')">Tuần</button>
+              <button type="button" data-grain="month" class="grain-btn" onclick="setTrendGrain('month')">Tháng</button>
+            </div>
+            <button class="chart-btn" onclick="downloadChartPng('cXuatDay','Xuat_Kho_Theo_Ky')">PNG</button>
+            <button class="chart-btn" onclick="expandChart('cXuatDay', document.getElementById('title_cXuatDay').textContent)">Mở rộng</button>
           </div>
         </div>
         <div class="chart-readout" id="ro_cXuatDay"></div>
@@ -1733,7 +1830,7 @@
         <div id="hint_cXuatDay" class="chart-scroll-hint"></div>
       </div>
 
-      <!-- Chart 2: Nhập kho theo Vật tư -->
+      <!-- Chart 2: Nhập kho theo Vật tư (gom theo vat_tu_id) -->
       <div id="card_cNhapVT" class="chart-card" style="--accent: linear-gradient(90deg, #0284c7, #38bdf8);">
         <div class="chart-head">
           <div>
@@ -1753,7 +1850,7 @@
         <div class="chart-box"><canvas id="cNhapVT"></canvas></div>
       </div>
 
-      <!-- Chart 3: Xuất kho theo Vật tư -->
+      <!-- Chart 3: Xuất kho theo Vật tư + Pareto 80/20 -->
       <div id="card_cXuatVT" class="chart-card" style="--accent: linear-gradient(90deg, #dc2626, #f97316);">
         <div class="chart-head">
           <div>
@@ -1765,6 +1862,7 @@
             <div id="sub_cXuatVT" class="chart-sub">Đang tải...</div>
           </div>
           <div class="chart-actions">
+            <label class="toggle-pill" style="font-size:11.5px;"><input type="checkbox" id="optPareto" checked onchange="renderAllCharts()"> Pareto 80/20</label>
             <button class="chart-btn" onclick="downloadChartPng('cXuatVT','Xuat_Kho_Theo_Vat_Tu')">PNG</button>
             <button class="chart-btn" onclick="expandChart('cXuatVT','Xuất kho theo Vật tư')">Mở rộng</button>
           </div>
@@ -1773,27 +1871,32 @@
         <div class="chart-box"><canvas id="cXuatVT"></canvas></div>
       </div>
 
-      <!-- Chart 4: Top Đơn vị cung cấp / Nhận hàng -->
+      <!-- Chart 4: Top Đơn vị cung cấp / Nhận hàng (Tách Khách hàng & Nhà cung cấp) -->
       <div id="card_cDonVi" class="chart-card" style="--accent: linear-gradient(90deg, #0d9488, #7c3aed);">
         <div class="chart-head">
           <div>
             <h4>
               <span class="chart-dot" style="background:#0d9488;"></span>
-              <span>Top Đơn vị Cung cấp / Nhận hàng</span>
+              <span id="title_cDonVi">Top Đơn vị Cung cấp / Nhận hàng</span>
               <button id="clr_cDonVi" type="button" class="chart-clear-chip" onclick="clearChartFilter('don_vi')"></button>
             </h4>
             <div id="sub_cDonVi" class="chart-sub">Đang tải...</div>
           </div>
           <div class="chart-actions">
+            <div class="seg-mini">
+              <button type="button" id="dvMode_all" class="active" onclick="setDonViChartMode('all')">Tất cả</button>
+              <button type="button" id="dvMode_xuat" onclick="setDonViChartMode('xuat')">Khách nhận</button>
+              <button type="button" id="dvMode_nhap" onclick="setDonViChartMode('nhap')">Nhà CC</button>
+            </div>
             <button class="chart-btn" onclick="downloadChartPng('cDonVi','Top_Don_Vi_Giao_Dich')">PNG</button>
-            <button class="chart-btn" onclick="expandChart('cDonVi','Top Đơn vị Cung cấp / Nhận hàng')">Mở rộng</button>
+            <button class="chart-btn" onclick="expandChart('cDonVi', document.getElementById('title_cDonVi').textContent)">Mở rộng</button>
           </div>
         </div>
         <div class="chart-readout" id="ro_cDonVi"></div>
         <div class="chart-box"><canvas id="cDonVi"></canvas></div>
       </div>
 
-      <!-- Chart 5: Tồn kho hiện tại (Top mặt hàng hoặc Cơ cấu nhóm) -->
+      <!-- Chart 5: Tồn kho hiện tại (Top tồn / Tồn vs Tối thiểu / Cơ cấu nhóm) -->
       <div id="card_cTonKho" class="chart-card" style="--accent: linear-gradient(90deg, #16a34a, #14b8a6);">
         <div class="chart-head">
           <div>
@@ -1807,6 +1910,7 @@
           <div class="chart-actions">
             <select id="stockChartMode" class="chart-btn" onchange="renderAllCharts()">
               <option value="items">Top Vật tư tồn</option>
+              <option value="vs_min">Tồn hiện tại vs Tối thiểu</option>
               <option value="group">Số mặt hàng theo Nhóm</option>
             </select>
             <button class="chart-btn" onclick="downloadChartPng('cTonKho','Ton_Kho_Hien_Tai')">PNG</button>
@@ -1816,9 +1920,33 @@
         <div class="chart-readout" id="ro_cTonKho"></div>
         <div class="chart-box"><canvas id="cTonKho"></canvas></div>
       </div>
+
+      <!-- Chart 6 (MỚI — WIDE): Dự báo "Số ngày đủ dùng" (Days of Supply) theo tốc độ xuất thực tế -->
+      <div id="card_cDaysSupply" class="chart-card chart-wide" style="--accent: linear-gradient(90deg, #dc2626, #ea580c, #16a34a);">
+        <div class="chart-head">
+          <div>
+            <h4>
+              <span class="chart-dot" style="background:#dc2626;"></span>
+              <span>Dự báo "Số ngày đủ dùng" (Days of Supply — Sắp cạn xếp trên)</span>
+            </h4>
+            <div id="sub_cDaysSupply" class="chart-sub">Đang tính theo tốc độ xuất thực tế...</div>
+          </div>
+          <div class="chart-actions">
+            <select id="dosWindowDays" class="chart-btn" onchange="renderAllCharts()">
+              <option value="30">TB xuất 30 ngày</option>
+              <option value="60">TB xuất 60 ngày</option>
+              <option value="90">TB xuất 90 ngày</option>
+            </select>
+            <button class="chart-btn" onclick="downloadChartPng('cDaysSupply','Du_Bao_So_Ngay_Du_Dung')">PNG</button>
+            <button class="chart-btn" onclick="expandChart('cDaysSupply','Dự báo Số ngày đủ dùng (Days of Supply)')">Mở rộng</button>
+          </div>
+        </div>
+        <div class="chart-readout" id="ro_cDaysSupply"></div>
+        <div class="chart-box"><canvas id="cDaysSupply"></canvas></div>
+      </div>
     </div>
 
-    <!-- Side-by-side Summary Tables: Tổng nhập & Tổng xuất (matching Looker Studio) -->
+    <!-- Side-by-side Summary Tables: Tổng nhập & Tổng xuất -->
     <div class="summary-two-col">
       <div class="card" style="margin-bottom:0;">
         <div class="card-header">
@@ -1887,31 +2015,35 @@
       <div id="dashCtPag" class="pagination"></div>
     </div>
 
-    <!-- Current Stock Summary Table -->
+    <!-- Period-Accurate Stock & Dead Stock Summary Table -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">
-          <span>Tồn kho hiện tại (phạm vi đang lọc)</span>
+          <span id="dashStockTableTitle">Báo cáo Nhập – Xuất – Tồn (phạm vi lọc)</span>
           <span id="dashStockCount" class="tag tag-green">0</span>
           <span id="dashStockAlertBadge" class="tag tag-red" style="display:none;">⚠ 0 cần chú ý</span>
+          <span id="dashStockDeadBadge" class="tag tag-purple" style="display:none;">🐢 0 tồn đọng</span>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button id="btnDashStockAlertOnly" type="button" class="pill-btn" onclick="toggleDashStockAlertOnly()">⚠ Chỉ xem hết / sắp hết</button>
-          <input id="dashStockSearch" class="input" style="width:220px;" placeholder="Tìm nhanh tên vật tư..." oninput="renderDashStockTable()">
+        <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+          <button id="btnDashStockAlertOnly" type="button" class="pill-btn" onclick="toggleDashStockFilter('alert')">⚠ Hết / sắp hết</button>
+          <button id="btnDashStockDeadOnly" type="button" class="pill-btn" onclick="toggleDashStockFilter('dead')">🐢 Tồn đọng (&gt;60 ngày)</button>
+          <input id="dashStockSearch" class="input" style="width:210px;" placeholder="Tìm nhanh tên vật tư..." oninput="renderDashStockTable()">
         </div>
       </div>
-      <div class="table-wrap" style="max-height:395px;">
+      <div id="dashPeriodXntBanner" class="period-xnt-banner"></div>
+      <div class="table-wrap" style="max-height:420px;">
         <table class="has-sticky-col">
           <thead>
             <tr>
               <th class="sticky-col">Tên vật tư</th>
               <th class="grp-hideable">Nhóm</th>
               <th>ĐVT</th>
-              <th class="num">Tồn đầu kỳ</th>
-              <th class="num">Tổng nhập</th>
-              <th class="num">Tổng xuất</th>
-              <th class="num">Tồn hiện tại</th>
-              <th>Trạng thái</th>
+              <th class="num" id="thStockOpen">Tồn đầu kỳ</th>
+              <th class="num" id="thStockIn">Tổng nhập</th>
+              <th class="num" id="thStockOut">Tổng xuất</th>
+              <th class="num" id="thStockClose">Tồn hiện tại</th>
+              <th class="num">Dự báo (ngày)</th>
+              <th>Trạng thái / Luân chuyển</th>
             </tr>
           </thead>
           <tbody id="dashStockBody"></tbody>
@@ -1941,6 +2073,7 @@
           <div class="pill-bar">
             <button id="btnVtFavOnly" type="button" class="pill-btn" onclick="toggleVtFavFilter()">★ Hay dùng</button>
             <button id="btnVtLowOnly" type="button" class="pill-btn" onclick="toggleVtLowFilter()">⚠ Hết / sắp hết</button>
+            <button id="btnVtDeadOnly" type="button" class="pill-btn" onclick="toggleVtDeadFilter()">🐢 Tồn đọng (&gt;60 ngày)</button>
           </div>
         </div>
         <input id="vtSearch" class="input" style="width:260px;" placeholder="Tìm mã, tên vật tư, ĐVT..." oninput="renderVatTuView()">
@@ -2358,9 +2491,16 @@
           <div style="font-size:11px; color:var(--muted); font-weight:700;">VAI TRÒ &amp; QUYỀN</div>
           <b id="accRole" style="font-size:13px;">—</b>
         </div>
-        <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px; grid-column:1 / -1;">
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px;">
           <div style="font-size:11px; color:var(--muted); font-weight:700;">PHẠM VI NHÓM VẬT TƯ</div>
           <b id="accGroups" style="font-size:13px;">—</b>
+        </div>
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <div>
+            <div style="font-size:11px; color:var(--muted); font-weight:700;">PHIÊN BẢN APP</div>
+            <b id="accAppVersion" style="font-size:13px; color:var(--teal);">v3.0</b>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="hardReloadApp()" title="Tải bản mới nhất từ GitHub">↻ Cập nhật</button>
         </div>
       </div>
 
@@ -2511,6 +2651,7 @@
    1. CẤU HÌNH SUPABASE (Admin có thể dán cố định 2 dòng dưới đây sau khi tạo dự án,
       hoặc nhập trực tiếp ngay trên màn hình đăng nhập lần đầu)
    ========================================================================= */
+const APP_VERSION = 'v3.0 (BI Quản lý & Tối ưu)';
 const DEFAULT_SUPABASE_URL = 'https://hyqtwbaybimqzxpwzkfb.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_VM26KOh1vT_KYuTdOX0-OA_uTBJ6Dm8';
 
@@ -2546,7 +2687,9 @@ const cloud = {
   perm: null,
   channel: null,
   rtTimer: null,
-  lastSync: null
+  lastSync: null,
+  lastLocalWriteAt: 0,
+  xlsxPromise: null
 };
 
 const state = {
@@ -2567,18 +2710,24 @@ const state = {
     from: '',
     to: '',
     groups: [],
+    units: [],
     loai: '',
+    thang: [],
     ngay: [],
     vat_tu: [],
     don_vi: []
   },
+  dashMetricMode: 'qty',   // 'qty' | 'tx'
+  dashTrendGrain: 'day',   // 'day' | 'week' | 'month'
+  dashDonViMode: 'all',    // 'all' | 'xuat' | 'nhap'
   dashPage: 1,
   dashPageSize: 30,
-  dashStockAlertOnly: false,
+  dashStockFilter: 'all',  // 'all' | 'alert' | 'dead'
   // Vat tu view filters & Favorites
   vtGroup: '',
   vtLowOnly: false,
   vtFavOnly: false,
+  vtDeadOnly: false,
   favVtIds: new Set(DEFAULT_FAV_VT_IDS),
   dashAutoInitDone: false,
   // Phieu view filters
@@ -2699,6 +2848,96 @@ function fmtDateTimeVN(iso) {
   const d = new Date(iso);
   if (isNaN(d)) return fmtDateVN(iso);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+
+function hardReloadApp() {
+  const base = location.origin + location.pathname;
+  location.replace(`${base}?v=${Date.now()}`);
+}
+
+function markLocalWrite() {
+  cloud.lastLocalWriteAt = Date.now();
+}
+
+function ensureXlsxLoaded() {
+  if (typeof window.XLSX !== 'undefined') return Promise.resolve(window.XLSX);
+  if (cloud.xlsxPromise) return cloud.xlsxPromise;
+  cloud.xlsxPromise = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    sc.onload = () => (typeof window.XLSX !== 'undefined' ? resolve(window.XLSX) : reject(new Error('Không khởi tạo được thư viện Excel.')));
+    sc.onerror = () => { cloud.xlsxPromise = null; reject(new Error('Không tải được thư viện Excel (kiểm tra mạng).')); };
+    document.head.appendChild(sc);
+  });
+  return cloud.xlsxPromise;
+}
+
+function compressImageFile(file, maxDim = 1400, quality = 0.78) {
+  return new Promise((resolve) => {
+    if (!file || !file.type || !file.type.startsWith('image/') || file.type === 'image/gif') {
+      resolve(file); return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => resolve(file);
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve(file);
+      img.onload = () => {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (!w || !h) { resolve(file); return; }
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        cv.toBlob(blob => {
+          if (!blob || blob.size >= file.size) { resolve(file); return; }
+          const baseName = (file.name || 'chung_tu').replace(/\.[^.]+$/, '');
+          resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+        }, 'image/jpeg', quality);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function removeStorageFileByUrl(url) {
+  try {
+    if (!url || !cloud.client) return;
+    const marker = '/storage/v1/object/public/chung-tu/';
+    const idx = url.indexOf(marker);
+    if (idx < 0) return;
+    const path = decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
+    if (!path) return;
+    await cloud.client.storage.from('chung-tu').remove([path]);
+  } catch (_) {}
+}
+
+function getIsoWeekKey(isoDate) {
+  const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  const dayNum = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+  return `${dt.getUTCFullYear()}-W${String(wk).padStart(2, '0')}`;
+}
+
+function daysBetweenIso(d1, d2) {
+  if (!d1 || !d2) return null;
+  const t1 = Date.parse(d1 + 'T00:00:00Z');
+  const t2 = Date.parse(d2 + 'T00:00:00Z');
+  if (isNaN(t1) || isNaN(t2)) return null;
+  return Math.round((t2 - t1) / 86400000);
 }
 
 function todayIso() {
@@ -3386,8 +3625,9 @@ function subscribeRealtime() {
     cloud.channel = null;
   }
   const scheduleReload = () => {
+    if (Date.now() - (cloud.lastLocalWriteAt || 0) < 2000) return;
     if (cloud.rtTimer) clearTimeout(cloud.rtTimer);
-    cloud.rtTimer = setTimeout(() => loadAllDataFromCloud(false), 550);
+    cloud.rtTimer = setTimeout(() => loadAllDataFromCloud(false), 650);
   };
   const ch = cloud.client.channel('xuong-realtime-v1');
   ['vat_tu', 'xuat_nhap_ton', 'xuat_nhap_ton_ct', 'cai_dat_chung'].forEach(tbl => {
@@ -3412,13 +3652,34 @@ function recomputeInventory() {
   state.phieuMap = {};
   const nhapSum = {};
   const xuatSum = {};
+  const lastOutMap = {};
+  const lastInMap = {};
+  const out30Map = {};
+  const today = todayIso();
+  const d30 = new Date(); d30.setDate(d30.getDate() - 30);
+  const cutoff30 = toIsoDate(d30);
 
   state.phieu.forEach(p => { state.phieuMap[p.id] = p; });
   state.ct.forEach(c => {
+    const p = state.phieuMap[c.xuat_nhap_ton_id];
+    if (p) {
+      c.ma_phieu = p.ma_phieu;
+      if (!c.don_vi_cung_cap) c.don_vi_cung_cap = p.don_vi_cung_cap;
+      if (!c.ngay_thuc_hien) c.ngay_thuc_hien = p.ngay_thuc_hien;
+    }
     const vid = c.vat_tu_id;
     if (!vid) return;
-    nhapSum[vid] = (nhapSum[vid] || 0) + (Number(c.so_luong_nhap) || 0);
-    xuatSum[vid] = (xuatSum[vid] || 0) + (Number(c.so_luong_xuat) || 0);
+    const qIn = Number(c.so_luong_nhap) || 0;
+    const qOut = Number(c.so_luong_xuat) || 0;
+    nhapSum[vid] = (nhapSum[vid] || 0) + qIn;
+    xuatSum[vid] = (xuatSum[vid] || 0) + qOut;
+    if (qIn > 0 && c.ngay_thuc_hien && (!lastInMap[vid] || c.ngay_thuc_hien > lastInMap[vid])) {
+      lastInMap[vid] = c.ngay_thuc_hien;
+    }
+    if (qOut > 0 && c.ngay_thuc_hien) {
+      if (!lastOutMap[vid] || c.ngay_thuc_hien > lastOutMap[vid]) lastOutMap[vid] = c.ngay_thuc_hien;
+      if (c.ngay_thuc_hien >= cutoff30) out30Map[vid] = (out30Map[vid] || 0) + qOut;
+    }
   });
 
   state.vatTu.forEach(v => {
@@ -3430,22 +3691,25 @@ function recomputeInventory() {
     v.is_out_active = v.has_activity && v.ton_kho_hien_tai <= 0;
     v.is_low_warn = (v.ton_kho_toi_thieu !== null && v.ton_kho_hien_tai > 0 && v.ton_kho_hien_tai <= v.ton_kho_toi_thieu);
     v.is_low = v.is_out_active || v.is_low_warn;
+    v.last_out_date = lastOutMap[v.id] || '';
+    v.last_in_date = lastInMap[v.id] || '';
+    v.days_since_out = v.last_out_date ? Math.max(0, daysBetweenIso(v.last_out_date, today) || 0) : null;
+    v.is_dead_stock = v.ton_kho_hien_tai > 0 && (v.days_since_out === null ? (v.last_in_date ? (daysBetweenIso(v.last_in_date, today) || 0) >= 60 : true) : v.days_since_out >= 60);
+    const out30 = out30Map[v.id] || 0;
+    v.avg_daily_out_30 = out30 > 0 ? out30 / 30 : 0;
+    v.days_of_supply = (v.ton_kho_hien_tai > 0 && v.avg_daily_out_30 > 0)
+      ? Number((v.ton_kho_hien_tai / v.avg_daily_out_30).toFixed(1))
+      : null;
     state.vtMap[v.id] = v;
   });
 
-  // Backfill ten_vat_tu / don_vi_tinh / ma_phieu onto ct rows for fast rendering
+  // Always sync canonical ten_vat_tu / don_vi_tinh / nhom_vat_tu from vat_tu master (fixes chart splitting on rename)
   state.ct.forEach(c => {
     const v = state.vtMap[c.vat_tu_id];
-    const p = state.phieuMap[c.xuat_nhap_ton_id];
     if (v) {
-      if (!c.ten_vat_tu) c.ten_vat_tu = v.ten_vat_tu;
-      if (!c.don_vi_tinh) c.don_vi_tinh = v.don_vi_tinh;
-      if (!c.nhom_vat_tu) c.nhom_vat_tu = v.nhom_vat_tu;
-    }
-    if (p) {
-      c.ma_phieu = p.ma_phieu;
-      if (!c.don_vi_cung_cap) c.don_vi_cung_cap = p.don_vi_cung_cap;
-      if (!c.ngay_thuc_hien) c.ngay_thuc_hien = p.ngay_thuc_hien;
+      c.ten_vat_tu = v.ten_vat_tu;
+      c.don_vi_tinh = v.don_vi_tinh;
+      c.nhom_vat_tu = v.nhom_vat_tu;
     }
   });
 }
@@ -3598,11 +3862,47 @@ function renderHomeView() {
         `).join('') : '<div style="color:var(--muted); font-size:13px;">Chưa có phiếu xuất/nhập nào.</div>'}
       </div>
     </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-header">
+        <div class="card-title">⏳ Sắp cạn theo tốc độ xuất / Tồn đọng</div>
+        <button type="button" class="btn btn-sm" onclick="switchView('dashboard')">Mở BI</button>
+      </div>
+      <div class="hw-list">
+        ${(() => {
+          const urgentDos = state.vatTu
+            .filter(v => v.days_of_supply !== null && v.days_of_supply <= 15)
+            .sort((a, b) => a.days_of_supply - b.days_of_supply)
+            .slice(0, 3);
+          const deadTop = state.vatTu
+            .filter(v => v.is_dead_stock)
+            .sort((a, b) => (b.days_since_out ?? 9999) - (a.days_since_out ?? 9999))
+            .slice(0, Math.max(2, 5 - urgentDos.length));
+          const rows = [
+            ...urgentDos.map(v => `<div class="hw-item" onclick="openStockCard('${escHtml(v.id)}')">
+              <div class="hw-main">
+                <div class="hw-title">🔥 ${escHtml(v.ten_vat_tu)}</div>
+                <div class="hw-sub">Tồn: ${fmtNum(v.ton_kho_hien_tai)} ${escHtml(v.don_vi_tinh)} • Xuất TB ${fmtNum(v.avg_daily_out_30)}/ngày</div>
+              </div>
+              <span class="tag ${v.days_of_supply < 7 ? 'tag-red' : 'tag-orange'}">Còn ~${fmtNum(v.days_of_supply)} ngày</span>
+            </div>`),
+            ...deadTop.map(v => `<div class="hw-item" onclick="openStockCard('${escHtml(v.id)}')">
+              <div class="hw-main">
+                <div class="hw-title">🐢 ${escHtml(v.ten_vat_tu)}</div>
+                <div class="hw-sub">Tồn: ${fmtNum(v.ton_kho_hien_tai)} ${escHtml(v.don_vi_tinh)} • ${v.last_out_date ? 'Xuất gần nhất ' + fmtDateVN(v.last_out_date) : 'Chưa từng xuất'}</div>
+              </div>
+              <span class="tag tag-purple">${v.days_since_out !== null ? v.days_since_out + ' ngày im' : 'Tồn đọng'}</span>
+            </div>`)
+          ];
+          return rows.length ? rows.join('') : '<div style="color:var(--muted); font-size:13px;">Tốc độ luân chuyển kho đang rất tốt!</div>';
+        })()}
+      </div>
+    </div>
   `;
 }
 
 /* =========================================================================
-   8. THỐNG KÊ BI TƯƠNG TÁC CHÉO (DASHBOARD + 5 BIỂU ĐỒ + 4 BẢNG ĐỒNG BỘ)
+   8. THỐNG KÊ BI QUẢN LÝ TƯƠNG TÁC CHÉO v3 (8 BIỂU ĐỒ + XNT CHUẨN THEO KỲ)
    ========================================================================= */
 function setDashDatePreset(preset) {
   state.df.datePreset = preset;
@@ -3621,10 +3921,18 @@ function setDashDatePreset(preset) {
     const firstPrev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const lastPrev = new Date(now.getFullYear(), now.getMonth(), 0);
     f = toIsoDate(firstPrev); t = toIsoDate(lastPrev);
+  } else if (preset === 'this_quarter') {
+    const qStartMonth = Math.floor(now.getMonth() / 3) * 3;
+    f = `${now.getFullYear()}-${String(qStartMonth + 1).padStart(2, '0')}-01`;
+    t = toIsoDate(now);
+  } else if (preset === 'this_year') {
+    f = `${now.getFullYear()}-01-01`;
+    t = toIsoDate(now);
   }
   state.df.from = f;
   state.df.to = t;
   state.df.ngay = [];
+  state.df.thang = [];
   document.getElementById('dfFrom').value = f;
   document.getElementById('dfTo').value = t;
   syncDatePresetButtons();
@@ -3636,6 +3944,7 @@ function onDashDateInputChange() {
   state.df.to = document.getElementById('dfTo').value || '';
   state.df.datePreset = (!state.df.from && !state.df.to) ? 'all' : 'custom';
   state.df.ngay = [];
+  state.df.thang = [];
   syncDatePresetButtons();
   applyDashFilters();
 }
@@ -3651,9 +3960,21 @@ function toggleDashGroup(grp) {
   else {
     const idx = state.df.groups.indexOf(grp);
     if (idx >= 0) state.df.groups.splice(idx, 1);
-    else state.df.groups = [grp]; // 1-click switch like Looker Studio (or hold Ctrl for multi)
+    else state.df.groups = [grp];
   }
   state.df.vat_tu = [];
+  applyDashFilters();
+}
+
+function toggleDashUnit(u) {
+  if (!u) { state.df.units = []; }
+  else {
+    const idx = state.df.units.indexOf(u);
+    if (idx >= 0) state.df.units.splice(idx, 1);
+    else state.df.units = [u];
+  }
+  state.df.vat_tu = [];
+  state.dashPage = 1;
   applyDashFilters();
 }
 
@@ -3662,16 +3983,38 @@ function setDashType(loai) {
   applyDashFilters();
 }
 
+function setDashMetricMode(mode) {
+  state.dashMetricMode = mode === 'tx' ? 'tx' : 'qty';
+  document.getElementById('mMode_qty')?.classList.toggle('active', state.dashMetricMode === 'qty');
+  document.getElementById('mMode_tx')?.classList.toggle('active', state.dashMetricMode === 'tx');
+  renderAllCharts();
+  refreshExpandedChartIfOpen();
+}
+
+function setTrendGrain(grain) {
+  state.dashTrendGrain = ['day', 'week', 'month'].includes(grain) ? grain : 'day';
+  state.df.ngay = [];
+  document.querySelectorAll('.grain-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.grain === state.dashTrendGrain);
+  });
+  applyDashFilters();
+  refreshExpandedChartIfOpen();
+}
+
+function setDonViChartMode(mode) {
+  state.dashDonViMode = ['all', 'xuat', 'nhap'].includes(mode) ? mode : 'all';
+  ['all', 'xuat', 'nhap'].forEach(m => {
+    document.getElementById(`dvMode_${m}`)?.classList.toggle('active', state.dashDonViMode === m);
+  });
+  renderAllCharts();
+  refreshExpandedChartIfOpen();
+}
+
 function toggleCrossFilter(key, val, nativeEv = null) {
   if (!val || val === 'Khác') return;
   const multi = !!(document.getElementById('optMultiChart')?.checked || (nativeEv && (nativeEv.ctrlKey || nativeEv.metaKey || nativeEv.shiftKey)));
-  if (key === 'groups') {
-    const arr = state.df.groups;
-    state.df.groups = arr.includes(val) ? arr.filter(x => x !== val) : (multi ? [...arr, val] : [val]);
-  } else {
-    const arr = state.df[key] || [];
-    state.df[key] = arr.includes(val) ? arr.filter(x => x !== val) : (multi ? [...arr, val] : [val]);
-  }
+  const arr = state.df[key] || [];
+  state.df[key] = arr.includes(val) ? arr.filter(x => x !== val) : (multi ? [...arr, val] : [val]);
   state.dashPage = 1;
   applyDashFilters();
   refreshExpandedChartIfOpen();
@@ -3679,9 +4022,11 @@ function toggleCrossFilter(key, val, nativeEv = null) {
 
 function clearChartFilter(key) {
   if (key === 'ngay') state.df.ngay = [];
+  else if (key === 'thang') state.df.thang = [];
   else if (key === 'vat_tu') state.df.vat_tu = [];
   else if (key === 'don_vi') state.df.don_vi = [];
   else if (key === 'groups') state.df.groups = [];
+  else if (key === 'units') state.df.units = [];
   state.dashPage = 1;
   applyDashFilters();
   refreshExpandedChartIfOpen();
@@ -3689,7 +4034,11 @@ function clearChartFilter(key) {
 
 function removeCrossChip(key, val) {
   if (key === 'loai') state.df.loai = '';
-  else if (key === 'date') { state.df.from = ''; state.df.to = ''; state.df.datePreset = 'all'; document.getElementById('dfFrom').value = ''; document.getElementById('dfTo').value = ''; syncDatePresetButtons(); }
+  else if (key === 'date') {
+    state.df.from = ''; state.df.to = ''; state.df.datePreset = 'all';
+    document.getElementById('dfFrom').value = ''; document.getElementById('dfTo').value = '';
+    syncDatePresetButtons();
+  }
   else if (Array.isArray(state.df[key])) state.df[key] = state.df[key].filter(x => x !== val);
   state.dashPage = 1;
   applyDashFilters();
@@ -3697,15 +4046,23 @@ function removeCrossChip(key, val) {
 }
 
 function resetDashFilters() {
-  state.df = { datePreset: 'all', from: '', to: '', groups: [], loai: '', ngay: [], vat_tu: [], don_vi: [] };
+  state.df = { datePreset: 'all', from: '', to: '', groups: [], units: [], loai: '', thang: [], ngay: [], vat_tu: [], don_vi: [] };
   document.getElementById('dfFrom').value = '';
   document.getElementById('dfTo').value = '';
   document.getElementById('dashCtSearch').value = '';
   document.getElementById('dashStockSearch').value = '';
+  state.dashStockFilter = 'all';
   syncDatePresetButtons();
   state.dashPage = 1;
   applyDashFilters();
   refreshExpandedChartIfOpen();
+}
+
+function getBucketKeyForRow(isoDate, grain) {
+  if (!isoDate) return '';
+  if (grain === 'month') return isoDate.slice(0, 7);
+  if (grain === 'week') return getIsoWeekKey(isoDate);
+  return isoDate;
 }
 
 function getDashCtRowsExcluding(excludeKey = null) {
@@ -3718,8 +4075,13 @@ function getDashCtRowsExcluding(excludeKey = null) {
       if (f.to && c.ngay_thuc_hien > f.to) return false;
     }
     if (excludeKey !== 'groups' && f.groups.length && !f.groups.includes(c.nhom_vat_tu)) return false;
+    if (excludeKey !== 'units' && f.units.length && !f.units.includes(c.don_vi_tinh)) return false;
     if (excludeKey !== 'loai' && f.loai && c.loai_phieu !== f.loai) return false;
-    if (excludeKey !== 'ngay' && f.ngay.length && !f.ngay.includes(c.ngay_thuc_hien)) return false;
+    if (excludeKey !== 'thang' && f.thang.length && !f.thang.includes((c.ngay_thuc_hien || '').slice(0, 7))) return false;
+    if (excludeKey !== 'ngay' && f.ngay.length) {
+      const bk = getBucketKeyForRow(c.ngay_thuc_hien, state.dashTrendGrain);
+      if (!f.ngay.includes(bk)) return false;
+    }
     if (excludeKey !== 'vat_tu' && f.vat_tu.length && !f.vat_tu.includes(c.ten_vat_tu)) return false;
     if (excludeKey !== 'don_vi' && f.don_vi.length && !f.don_vi.includes(c.don_vi_cung_cap || '(Không rõ)')) return false;
     return true;
@@ -3778,7 +4140,7 @@ function clearMs(key) {
 }
 
 function renderDashFilterControls() {
-  // Group pills with live record counts (respecting date/partner/type filters)
+  // Group pills
   const baseForGrp = getDashCtRowsExcluding('groups');
   const grpCounts = {};
   baseForGrp.forEach(c => { grpCounts[c.nhom_vat_tu] = (grpCounts[c.nhom_vat_tu] || 0) + 1; });
@@ -3795,7 +4157,19 @@ function renderDashFilterControls() {
     <button type="button" class="pill-btn ${state.df.loai==='Xuất kho' ? 'active p-red' : ''}" onclick="setDashType('Xuất kho')">↑ Xuất kho</button>
   `;
 
-  // Multi-select options (cascading; pin starred materials to top with ★ purple + bold red)
+  // Unit pills (ĐVT) — prevents mixing kg/Cái/Lít accidentally
+  const baseForUnit = getDashCtRowsExcluding('units');
+  const unitCounts = {};
+  baseForUnit.forEach(c => { if (c.don_vi_tinh) unitCounts[c.don_vi_tinh] = (unitCounts[c.don_vi_tinh] || 0) + 1; });
+  const unitKeys = Object.keys(unitCounts).sort((a, b) => unitCounts[b] - unitCounts[a]);
+  const unitWrap = document.getElementById('dashUnitPills');
+  if (unitWrap) {
+    unitWrap.innerHTML =
+      `<button type="button" class="pill-btn ${!state.df.units.length ? 'active' : ''}" onclick="toggleDashUnit('')">Tất cả</button>` +
+      unitKeys.map(u => `<button type="button" class="pill-btn ${state.df.units.includes(u) ? 'active p-blue' : ''}" data-u="${escHtml(u)}" onclick="toggleDashUnit(this.dataset.u)">${escHtml(u)} <span class="pill-cnt">${fmtNum(unitCounts[u])}</span></button>`).join('');
+  }
+
+  // Multi-select options
   const renderOneMs = (key, opts, placeholder) => {
     const sel = state.df[key] || [];
     const listEl = document.getElementById(`ms_list_${key}`);
@@ -3827,14 +4201,24 @@ function renderDashFilterControls() {
   renderOneMs('don_vi', dvOpts, 'Tất cả đơn vị');
 }
 
+function fmtMonthLbl(ym) {
+  const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+  return m ? `T${m[2]}/${m[1]}` : ym;
+}
+
 function renderDashCrossBar(rows) {
   const chips = [];
   if (state.df.from || state.df.to) {
     chips.push({ k: 'date', v: '', lbl: `Ngày: ${state.df.from ? fmtDateVN(state.df.from) : '...'} → ${state.df.to ? fmtDateVN(state.df.to) : '...'}` });
   }
   state.df.groups.forEach(v => chips.push({ k: 'groups', v, lbl: `Nhóm: ${v}` }));
+  state.df.units.forEach(v => chips.push({ k: 'units', v, lbl: `ĐVT: ${v}` }));
   if (state.df.loai) chips.push({ k: 'loai', v: state.df.loai, lbl: `Loại: ${state.df.loai}` });
-  state.df.ngay.forEach(v => chips.push({ k: 'ngay', v, lbl: `Ngày: ${fmtDateVN(v)}` }));
+  state.df.thang.forEach(v => chips.push({ k: 'thang', v, lbl: `Tháng: ${fmtMonthLbl(v)}` }));
+  state.df.ngay.forEach(v => {
+    const lbl = state.dashTrendGrain === 'month' ? `Tháng: ${fmtMonthLbl(v)}` : (state.dashTrendGrain === 'week' ? `Tuần: ${v}` : `Ngày: ${fmtDateVN(v)}`);
+    chips.push({ k: 'ngay', v, lbl });
+  });
   state.df.vat_tu.forEach(v => chips.push({ k: 'vat_tu', v, lbl: `Vật tư: ${v}` }));
   state.df.don_vi.forEach(v => chips.push({ k: 'don_vi', v, lbl: `Đơn vị: ${v}` }));
 
@@ -3859,9 +4243,57 @@ function getFilteredVatTuForDash() {
   return state.vatTu.filter(v => {
     if (lockedGrp && v.nhom_vat_tu.toLowerCase() !== lockedGrp.toLowerCase()) return false;
     if (state.df.groups.length && !state.df.groups.includes(v.nhom_vat_tu)) return false;
+    if (state.df.units.length && !state.df.units.includes(v.don_vi_tinh)) return false;
     if (state.df.vat_tu.length && !state.df.vat_tu.includes(v.ten_vat_tu)) return false;
     return true;
   });
+}
+
+/* Period-Accurate XNT Engine (Đầu kỳ lọc + Nhập trong kỳ - Xuất trong kỳ = Cuối kỳ lọc) */
+function computePeriodXntList(vatTuList) {
+  const pFrom = state.df.from || '';
+  const pTo = state.df.to || '';
+  const isPeriod = !!(pFrom || pTo);
+
+  if (!isPeriod) {
+    return vatTuList.map(v => ({
+      v,
+      open: v.ton_kho_dau_ky,
+      inQty: v.tong_nhap,
+      outQty: v.tong_xuat,
+      close: v.ton_kho_hien_tai,
+      isPeriod: false
+    }));
+  }
+
+  const preIn = {}, preOut = {}, curIn = {}, curOut = {};
+  state.ct.forEach(c => {
+    const vid = c.vat_tu_id;
+    if (!vid || !c.ngay_thuc_hien) return;
+    const qIn = Number(c.so_luong_nhap) || 0;
+    const qOut = Number(c.so_luong_xuat) || 0;
+    if (pFrom && c.ngay_thuc_hien < pFrom) {
+      preIn[vid] = (preIn[vid] || 0) + qIn;
+      preOut[vid] = (preOut[vid] || 0) + qOut;
+    } else if ((!pFrom || c.ngay_thuc_hien >= pFrom) && (!pTo || c.ngay_thuc_hien <= pTo)) {
+      curIn[vid] = (curIn[vid] || 0) + qIn;
+      curOut[vid] = (curOut[vid] || 0) + qOut;
+    }
+  });
+
+  return vatTuList.map(v => {
+    const open = Number(((Number(v.ton_kho_dau_ky) || 0) + (preIn[v.id] || 0) - (preOut[v.id] || 0)).toFixed(4));
+    const inQty = Number((curIn[v.id] || 0).toFixed(4));
+    const outQty = Number((curOut[v.id] || 0).toFixed(4));
+    const close = Number((open + inQty - outQty).toFixed(4));
+    return { v, open, inQty, outQty, close, isPeriod: true };
+  });
+}
+
+function renderUnitBreakHtml(unitMap, showSign = false) {
+  const entries = Object.entries(unitMap).filter(([, val]) => Math.abs(val) > 1e-6).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  if (entries.length <= 1) return '';
+  return entries.slice(0, 4).map(([u, val]) => `<span class="kpi-unit-pill">${showSign && val > 0 ? '+' : ''}${fmtNum(val)} ${escHtml(u)}</span>`).join('');
 }
 
 function applyDashFilters() {
@@ -3869,25 +4301,55 @@ function applyDashFilters() {
   const rows = getDashCtRowsExcluding(null);
   renderDashCrossBar(rows);
 
-  // KPIs
+  // KPIs with unit-aware breakdown
   let sumN = 0, sumX = 0, cntN = 0, cntX = 0;
   const phN = new Set(), phX = new Set();
+  const nByU = {}, xByU = {}, dByU = {}, tByU = {};
   rows.forEach(c => {
-    if (c.so_luong_nhap > 0) { sumN += c.so_luong_nhap; cntN++; phN.add(c.xuat_nhap_ton_id); }
-    if (c.so_luong_xuat > 0) { sumX += c.so_luong_xuat; cntX++; phX.add(c.xuat_nhap_ton_id); }
+    const u = c.don_vi_tinh || 'ĐVT';
+    if (c.so_luong_nhap > 0) {
+      sumN += c.so_luong_nhap; cntN++; phN.add(c.xuat_nhap_ton_id);
+      nByU[u] = (nByU[u] || 0) + c.so_luong_nhap;
+      dByU[u] = (dByU[u] || 0) + c.so_luong_nhap;
+    }
+    if (c.so_luong_xuat > 0) {
+      sumX += c.so_luong_xuat; cntX++; phX.add(c.xuat_nhap_ton_id);
+      xByU[u] = (xByU[u] || 0) + c.so_luong_xuat;
+      dByU[u] = (dByU[u] || 0) - c.so_luong_xuat;
+    }
   });
   const diff = sumN - sumX;
   const stockItems = getFilteredVatTuForDash();
-  const stockSum = stockItems.reduce((s, v) => s + (v.ton_kho_hien_tai > 0 ? v.ton_kho_hien_tai : 0), 0);
-  const stockAvail = stockItems.filter(v => v.ton_kho_hien_tai > 0).length;
+  const periodList = computePeriodXntList(stockItems);
+  const isPeriod = !!(state.df.from || state.df.to);
+  let stockSum = 0, stockAvail = 0;
+  periodList.forEach(r => {
+    if (r.close > 0) {
+      stockSum += r.close; stockAvail++;
+      const u = r.v.don_vi_tinh || 'ĐVT';
+      tByU[u] = (tByU[u] || 0) + r.close;
+    }
+  });
 
-  document.getElementById('dkTongNhap').textContent = fmtNum(sumN);
+  const singleU = Object.keys(nByU).length === 1 && Object.keys(xByU).length <= 1 ? Object.keys(nByU)[0]
+    : (Object.keys(xByU).length === 1 && Object.keys(nByU).length === 0 ? Object.keys(xByU)[0] : '');
+  const singleStockU = Object.keys(tByU).length === 1 ? Object.keys(tByU)[0] : '';
+
+  document.getElementById('dkTongNhap').textContent = fmtNum(sumN) + (singleU ? ` ${singleU}` : '');
+  document.getElementById('dkNhapUnitBreak').innerHTML = renderUnitBreakHtml(nByU, false);
   document.getElementById('dkNhapSub').textContent = `${fmtNum(cntN)} dòng nhập • ${fmtNum(phN.size)} phiếu`;
-  document.getElementById('dkTongXuat').textContent = fmtNum(sumX);
+
+  document.getElementById('dkTongXuat').textContent = fmtNum(sumX) + (singleU ? ` ${singleU}` : '');
+  document.getElementById('dkXuatUnitBreak').innerHTML = renderUnitBreakHtml(xByU, false);
   document.getElementById('dkXuatSub').textContent = `${fmtNum(cntX)} dòng xuất • ${fmtNum(phX.size)} phiếu`;
-  document.getElementById('dkChenhLech').textContent = (diff > 0 ? '+' : '') + fmtNum(diff);
+
+  document.getElementById('dkChenhLech').textContent = (diff > 0 ? '+' : '') + fmtNum(diff) + (singleU ? ` ${singleU}` : '');
   document.getElementById('dkChenhLech').style.color = diff >= 0 ? 'var(--green)' : 'var(--red)';
-  document.getElementById('dkTonHienTai').textContent = fmtNum(stockSum);
+  document.getElementById('dkChenhUnitBreak').innerHTML = renderUnitBreakHtml(dByU, true);
+
+  document.getElementById('dkTonTitle').textContent = isPeriod ? 'Tồn cuối kỳ đang lọc' : 'Tồn kho hiện tại (phạm vi lọc)';
+  document.getElementById('dkTonHienTai').textContent = fmtNum(stockSum) + (singleStockU ? ` ${singleStockU}` : '');
+  document.getElementById('dkTonUnitBreak').innerHTML = renderUnitBreakHtml(tByU, false);
   document.getElementById('dkTonSub').textContent = `${fmtNum(stockAvail)} / ${fmtNum(stockItems.length)} mặt hàng còn tồn`;
 
   renderAllCharts();
@@ -3931,7 +4393,6 @@ function fmtBarShort(v) {
   if (v === null || v === undefined || isNaN(v) || v === 0) return '';
   const n = Number(v);
   if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'M';
-  if (Math.abs(n) >= 10000) return (n / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'k';
   if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'k';
   return fmtNum(n);
 }
@@ -3943,32 +4404,33 @@ const barValuePlugin = {
     if (!opt || !opt.enabled) return;
     const { ctx } = chart;
     const th = getChartTheme();
+    const dsIdx = opt.datasetIndex ?? 0;
+    const ds = chart.data.datasets[dsIdx];
+    const meta = chart.getDatasetMeta(dsIdx);
+    if (!ds || !meta) return;
     ctx.save();
     ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = th.label;
     ctx.strokeStyle = th.bg;
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
+    const suffix = opt.suffix || '';
     if (opt.mode === 'hbar') {
-      const ds = chart.data.datasets[0];
-      const meta = chart.getDatasetMeta(0);
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       meta.data.forEach((bar, i) => {
         const val = ds.data[i];
-        if (!val) return;
-        const txt = fmtNum(val);
+        if (val === null || val === undefined || val === 0) return;
+        const txt = fmtNum(val) + suffix;
         ctx.strokeText(txt, bar.x + 6, bar.y);
         ctx.fillText(txt, bar.x + 6, bar.y);
       });
     } else if (opt.mode === 'vbar') {
-      const ds = chart.data.datasets[0];
-      const meta = chart.getDatasetMeta(0);
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       let lastRightX = -9999;
       meta.data.forEach((bar, i) => {
         const val = ds.data[i];
         if (!val) return;
-        const txt = fmtBarShort(val);
+        const txt = fmtBarShort(val) + suffix;
         const tw = ctx.measureText(txt).width;
         const leftX = bar.x - tw / 2;
         if (leftX < lastRightX + 4) return;
@@ -4008,7 +4470,7 @@ const dailyAvgLinePlugin = {
     const { right, top } = chart.chartArea;
     const { ctx } = chart;
     ctx.save();
-    const lbl = `--- TB: ${fmtBarShort(cfg.value)}/ngày`;
+    const lbl = `--- TB: ${fmtBarShort(cfg.value)}${cfg.unitSuffix || '/kỳ'}`;
     ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     const tw = ctx.measureText(lbl).width + 12;
     const bx = right - tw - 2;
@@ -4037,7 +4499,7 @@ function setupChartScroll(canvasId, count, colPx = 44) {
   const needW = count * colPx;
   if (needW > availW && count > 7) {
     inner.style.width = `${needW}px`;
-    if (hint) { hint.textContent = `← Vuốt ngang để xem đủ ${count} ngày →`; hint.classList.add('show'); }
+    if (hint) { hint.textContent = `← Vuốt ngang để xem đủ ${count} kỳ →`; hint.classList.add('show'); }
     setTimeout(() => { wrap.scrollLeft = wrap.scrollWidth; }, 60);
   } else {
     inner.style.width = '100%';
@@ -4072,20 +4534,20 @@ function mountChart(canvasId, builder) {
 
 function renderAllCharts() {
   const showLbl = document.getElementById('optShowLabels')?.checked ?? true;
+  const isTxMode = state.dashMetricMode === 'tx';
   const th = getChartTheme();
   const mob = window.innerWidth <= 680;
 
-  // --- Smart Unit-Mix Note (when viewing All Groups with mixed kg + Cái + Lít) ---
+  // --- Smart Unit-Mix Notice (checks actual distinct ĐVT in filtered rows) ---
   const mixNote = document.getElementById('dashUnitMixNote');
   if (mixNote) {
-    const lockedGrp = getLockedSingleGroup();
-    const curGroups = state.df.groups || [];
-    const showMix = !lockedGrp && curGroups.length === 0 && !state.df.vat_tu.length && getGroupNames().length > 1;
-    if (showMix) {
+    const activeRows = getDashCtRowsExcluding(null);
+    const activeUnits = [...new Set(activeRows.map(r => r.don_vi_tinh).filter(Boolean))];
+    if (!isTxMode && activeUnits.length > 1 && !state.df.units.length && !state.df.vat_tu.length) {
       mixNote.classList.add('show');
-      mixNote.innerHTML = `<span>💡 Đang hiển thị gộp nhiều nhóm có đơn vị khác nhau (<b>kg, Cái, Lít</b>). Chọn 1 nhóm để xem chuẩn đơn vị &amp; tỷ lệ đẹp nhất:</span>
+      mixNote.innerHTML = `<span>💡 Đang hiển thị gộp nhiều ĐVT khác nhau (<b>${escHtml(activeUnits.join(', '))}</b>). Chọn 1 ĐVT hoặc chuyển sang <b>Số phiếu</b> để so sánh chuẩn xác nhất:</span>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          ${getGroupNames().map(g => `<button type="button" class="btn btn-sm" data-g="${escHtml(g)}" onclick="toggleDashGroup(this.dataset.g)">Xem ${escHtml(g)}</button>`).join('')}
+          ${activeUnits.slice(0, 5).map(u => `<button type="button" class="btn btn-sm" data-u="${escHtml(u)}" onclick="toggleDashUnit(this.dataset.u)">Chỉ xem ${escHtml(u)}</button>`).join('')}
         </div>`;
     } else {
       mixNote.classList.remove('show');
@@ -4093,35 +4555,137 @@ function renderAllCharts() {
     }
   }
 
-  // --- CHART 1A & 1B: SEPARATED DAILY NHẬP KHO & XUẤT KHO (Independent Scales, Zero Overlap) ---
+  // --- CHART 0 (WIDE): XU HƯỚNG NHẬP - XUẤT & CHÊNH LỆCH RÒNG THEO THÁNG ---
+  const selThang = state.df.thang || [];
+  setChartChip('cMonthTrend', selThang);
+  const rowsM = getDashCtRowsExcluding('thang');
+  const mMap = {};
+  rowsM.forEach(c => {
+    const ym = (c.ngay_thuc_hien || '').slice(0, 7);
+    if (!ym) return;
+    if (!mMap[ym]) mMap[ym] = { key: ym, label: fmtMonthLbl(ym), nhap: 0, xuat: 0, phN: new Set(), phX: new Set() };
+    if (c.so_luong_nhap > 0) { mMap[ym].nhap += c.so_luong_nhap; mMap[ym].phN.add(c.xuat_nhap_ton_id); }
+    if (c.so_luong_xuat > 0) { mMap[ym].xuat += c.so_luong_xuat; mMap[ym].phX.add(c.xuat_nhap_ton_id); }
+  });
+  const mItems = Object.values(mMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-18);
+  const mIdle = '👆 Rà hoặc chạm tháng để xem Nhập – Xuất – Chênh lệch ròng • Nhấp vào cột tháng để lọc chéo toàn trang';
+  document.getElementById('sub_cMonthTrend').textContent = mItems.length
+    ? `${mItems.length} tháng phát sinh (${mItems[0].label} → ${mItems[mItems.length - 1].label}) • Đo theo ${isTxMode ? 'Số phiếu' : 'Số lượng'}`
+    : 'Chưa có dữ liệu phát sinh theo tháng';
+  setReadout('cMonthTrend', mIdle);
+
+  mountChart('cMonthTrend', (ctx, isBig, cid) => {
+    const hasSel = selThang.length > 0;
+    const inVals = mItems.map(x => isTxMode ? x.phN.size : Number(x.nhap.toFixed(2)));
+    const outVals = mItems.map(x => isTxMode ? x.phX.size : Number(x.xuat.toFixed(2)));
+    const netVals = mItems.map((_, i) => Number((inVals[i] - outVals[i]).toFixed(2)));
+    return {
+      type: 'bar',
+      data: {
+        labels: mItems.map(x => x.label),
+        datasets: [
+          {
+            label: isTxMode ? 'Số phiếu Nhập' : 'Tổng Nhập',
+            data: inVals,
+            backgroundColor: mItems.map(x => (!hasSel || selThang.includes(x.key)) ? 'rgba(2, 132, 199, 0.86)' : th.dim),
+            borderRadius: 6,
+            maxBarThickness: 28,
+            order: 2
+          },
+          {
+            label: isTxMode ? 'Số phiếu Xuất' : 'Tổng Xuất',
+            data: outVals,
+            backgroundColor: mItems.map(x => (!hasSel || selThang.includes(x.key)) ? 'rgba(234, 88, 12, 0.86)' : th.dim),
+            borderRadius: 6,
+            maxBarThickness: 28,
+            order: 2
+          },
+          {
+            type: 'line',
+            label: 'Chênh lệch ròng (Nhập − Xuất)',
+            data: netVals,
+            borderColor: '#16a34a',
+            backgroundColor: '#16a34a',
+            borderWidth: 2.2,
+            borderDash: [5, 4],
+            pointRadius: 3.5,
+            pointHoverRadius: 5.5,
+            tension: 0.25,
+            order: 1
+          }
+        ]
+      },
+      plugins: [bgFillPlugin],
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        onHover: (e, els) => { if (e.native?.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+        onClick: (e, els) => { if (els.length) toggleCrossFilter('thang', mItems[els[0].index].key, e.native); },
+        plugins: {
+          legend: { position: 'top', labels: { color: th.tick, usePointStyle: true, boxWidth: 8, font: { size: 11, weight: '700' } } },
+          tooltip: {
+            enabled: false,
+            external({ tooltip }) {
+              if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) { setReadout(cid, mIdle); return; }
+              const idx = tooltip.dataPoints[0].dataIndex;
+              const it = mItems[idx];
+              if (!it) return;
+              const iv = inVals[idx], ov = outVals[idx], nv = netVals[idx];
+              const uLbl = isTxMode ? ' phiếu' : '';
+              setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:#0d9488"></i>Tháng ${escHtml(it.label)}</span>
+                <span class="cro-item"><span>Nhập:</span><b style="color:#0284c7">${fmtNum(iv)}${uLbl}</b></span>
+                <span class="cro-item"><span>Xuất:</span><b style="color:#ea580c">${fmtNum(ov)}${uLbl}</b></span>
+                <span class="cro-item"><span>Ròng:</span><b style="color:${nv >= 0 ? 'var(--green)' : 'var(--red)'}">${nv > 0 ? '+' : ''}${fmtNum(nv)}${uLbl}</b></span>`, true);
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: th.tick, font: { size: 11, weight: '700' } } },
+          y: { grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 }, callback: v => fmtBarShort(v) || '0' } }
+        }
+      }
+    };
+  });
+
+  // --- CHART 1A & 1B: NHẬP KHO & XUẤT KHO THEO NGÀY / TUẦN / THÁNG ---
+  const grain = state.dashTrendGrain;
+  const grainTitle = grain === 'month' ? 'Tháng' : (grain === 'week' ? 'Tuần' : 'Ngày');
+  document.getElementById('title_cNhapDay').textContent = `Nhập kho theo ${grainTitle}`;
+  document.getElementById('title_cXuatDay').textContent = `Xuất kho theo ${grainTitle}`;
   const selNgay = state.df.ngay || [];
   const rowsTrend = getDashCtRowsExcluding('ngay');
 
-  const buildDailySingleChart = (canvasId, field, accentHex, gradTop, gradBot, labelName) => {
+  const buildTimeBucketChart = (canvasId, field, accentHex, gradTop, gradBot, labelName) => {
     setChartChip(canvasId, selNgay);
     const dMap = {};
     let totalVal = 0;
     rowsTrend.forEach(c => {
-      const d = c.ngay_thuc_hien;
       const q = Number(c[field]) || 0;
-      if (!d || q <= 0) return;
-      totalVal += q;
-      if (!dMap[d]) dMap[d] = { key: d, label: fmtDateVN(d), val: 0, cnt: 0, ph: new Set() };
-      dMap[d].val += q;
-      dMap[d].cnt++;
-      dMap[d].ph.add(c.xuat_nhap_ton_id);
+      if (!c.ngay_thuc_hien || q <= 0) return;
+      const bk = getBucketKeyForRow(c.ngay_thuc_hien, grain);
+      if (!bk) return;
+      if (!dMap[bk]) {
+        const lbl = grain === 'month' ? fmtMonthLbl(bk) : (grain === 'week' ? bk.replace(/^\d{4}-/, '') : fmtDateVN(bk));
+        const shortLbl = grain === 'day' ? lbl.slice(0, 5) : lbl;
+        dMap[bk] = { key: bk, label: lbl, shortLbl, val: 0, cnt: 0, ph: new Set() };
+      }
+      dMap[bk].val += q;
+      dMap[bk].cnt++;
+      dMap[bk].ph.add(c.xuat_nhap_ton_id);
     });
-    const items = Object.values(dMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-45);
+    const maxBuckets = grain === 'day' ? 90 : 36;
+    const items = Object.values(dMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-maxBuckets);
+    items.forEach(it => { it.metric = isTxMode ? it.ph.size : it.val; totalVal += it.metric; });
     const avgVal = items.length ? totalVal / items.length : 0;
     const subEl = document.getElementById(`sub_${canvasId}`);
     if (subEl) {
       subEl.textContent = items.length
-        ? `${items.length} ngày có ${labelName.toLowerCase()} • Tổng ${fmtNum(totalVal)} • TB ${fmtNum(avgVal)}/ngày`
+        ? `${items.length} ${grainTitle.toLowerCase()} có ${labelName.toLowerCase()} • Tổng ${fmtNum(totalVal)}${isTxMode ? ' phiếu' : ''} • TB ${fmtNum(avgVal)}/${grainTitle.toLowerCase()}`
         : `Không có phát sinh ${labelName.toLowerCase()} trong phạm vi lọc`;
     }
-    const idleMsg = `👆 Rà hoặc chạm cột ngày để xem chi tiết • Nhấp để lọc chéo`;
+    const idleMsg = `👆 Rà hoặc chạm cột ${grainTitle.toLowerCase()} để xem chi tiết • Nhấp để lọc chéo`;
     setReadout(canvasId, idleMsg);
-    setupChartScroll(canvasId, items.length, mob ? 46 : 44);
+    setupChartScroll(canvasId, items.length, grain === 'day' ? (mob ? 46 : 44) : 56);
 
     mountChart(canvasId, (ctx, isBig, cid) => {
       const hasSel = selNgay.length > 0;
@@ -4131,15 +4695,15 @@ function renderAllCharts() {
       return {
         type: 'bar',
         data: {
-          labels: items.map(x => x.label.slice(0, 5)),
+          labels: items.map(x => x.shortLbl),
           datasets: [{
             label: labelName,
-            data: items.map(x => Number(x.val.toFixed(2))),
+            data: items.map(x => Number(x.metric.toFixed(2))),
             backgroundColor: items.map(x => (!hasSel || selNgay.includes(x.key)) ? g : th.dim),
             borderColor: items.map(x => selNgay.includes(x.key) ? (isDarkMode() ? '#ffffff' : '#0f172a') : 'transparent'),
             borderWidth: items.map(x => selNgay.includes(x.key) ? 2.2 : 0),
             borderRadius: { topLeft: 7, topRight: 7 },
-            maxBarThickness: isBig ? 42 : 32
+            maxBarThickness: isBig ? 44 : 34
           }]
         },
         plugins: [bgFillPlugin, barValuePlugin, dailyAvgLinePlugin],
@@ -4151,17 +4715,14 @@ function renderAllCharts() {
           plugins: {
             legend: { display: false },
             barValues: { enabled: showLbl, mode: 'vbar' },
-            dailyAvg: { value: avgVal, color: accentHex },
+            dailyAvg: { value: avgVal, color: accentHex, unitSuffix: `/${grainTitle.toLowerCase()}` },
             tooltip: {
               enabled: false,
               external({ tooltip }) {
-                if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
-                  setReadout(cid, idleMsg);
-                  return;
-                }
+                if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) { setReadout(cid, idleMsg); return; }
                 const it = items[tooltip.dataPoints[0].dataIndex];
                 if (!it) return;
-                setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:${accentHex}"></i>Ngày ${escHtml(it.label)}</span>
+                setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:${accentHex}"></i>${grainTitle} ${escHtml(it.label)}</span>
                   <span class="cro-item"><span>${escHtml(labelName)}:</span><b style="color:${accentHex}">${fmtNum(it.val)}</b></span>
                   <span class="cro-item"><span>Phiếu:</span><b>${fmtNum(it.ph.size)}</b></span>
                   <span class="cro-item"><span>Dòng:</span><b>${fmtNum(it.cnt)}</b></span>`, true);
@@ -4171,8 +4732,7 @@ function renderAllCharts() {
           scales: {
             x: { grid: { display: false }, ticks: { color: th.tick, font: { size: 11, weight: '700' }, maxRotation: 0 } },
             y: {
-              beginAtZero: true,
-              grace: '12%',
+              beginAtZero: true, grace: '12%',
               grid: { color: th.grid },
               ticks: { color: th.muted, font: { size: 10.5 }, maxTicksLimit: 5, callback: v => fmtBarShort(v) || '0' }
             }
@@ -4182,11 +4742,11 @@ function renderAllCharts() {
     });
   };
 
-  buildDailySingleChart('cNhapDay', 'so_luong_nhap', '#0284c7', '#38bdf8', '#0284c7', 'Nhập kho');
-  buildDailySingleChart('cXuatDay', 'so_luong_xuat', '#ea580c', '#fb923c', '#dc2626', 'Xuất kho');
+  buildTimeBucketChart('cNhapDay', 'so_luong_nhap', '#0284c7', '#38bdf8', '#0284c7', 'Nhập kho');
+  buildTimeBucketChart('cXuatDay', 'so_luong_xuat', '#ea580c', '#fb923c', '#dc2626', 'Xuất kho');
 
-  // --- Helper for Horizontal Top-15 Item Charts (Nhập & Xuất) ---
-  const buildTopVtChart = (canvasId, field, accentHex, gradStart, gradEnd) => {
+  // --- CHART 2 & 3: TOP 15 NHẬP / XUẤT THEO VẬT TƯ (GOM CHUẨN THEO vat_tu_id + PARETO 80/20) ---
+  const buildTopVtChart = (canvasId, field, accentHex, gradStart, gradEnd, enablePareto = false) => {
     const selVT = state.df.vat_tu || [];
     setChartChip(canvasId, selVT);
     const rows = getDashCtRowsExcluding('vat_tu');
@@ -4194,18 +4754,33 @@ function renderAllCharts() {
     let grandTotal = 0;
     rows.forEach(c => {
       const q = Number(c[field]) || 0;
-      if (q <= 0 || !c.ten_vat_tu) return;
+      if (q <= 0) return;
+      const vid = c.vat_tu_id || c.ten_vat_tu;
+      if (!vid) return;
+      const master = state.vtMap[c.vat_tu_id];
+      const label = master ? master.ten_vat_tu : (c.ten_vat_tu || vid);
+      const dvt = master ? master.don_vi_tinh : (c.don_vi_tinh || '');
       grandTotal += q;
-      if (!map[c.ten_vat_tu]) map[c.ten_vat_tu] = { label: c.ten_vat_tu, val: 0, dvt: c.don_vi_tinh || '', cnt: 0 };
-      map[c.ten_vat_tu].val += q;
-      map[c.ten_vat_tu].cnt++;
+      if (!map[vid]) map[vid] = { id: vid, label, val: 0, dvt, cnt: 0 };
+      map[vid].val += q;
+      map[vid].cnt++;
     });
     const allItems = Object.values(map).sort((a, b) => b.val - a.val);
     const items = allItems.slice(0, 15);
+    let cum = 0;
+    items.forEach(it => {
+      cum += it.val;
+      it.pct = grandTotal > 0 ? (it.val / grandTotal) * 100 : 0;
+      it.cumPct = grandTotal > 0 ? (cum / grandTotal) * 100 : 0;
+    });
+    const showPareto = enablePareto && (document.getElementById('optPareto')?.checked ?? false) && items.length > 1;
     const subEl = document.getElementById(`sub_${canvasId}`);
-    if (subEl) subEl.textContent = allItems.length
-      ? `Top ${items.length}/${allItems.length} mặt hàng • Tổng ${fmtNum(grandTotal)}`
-      : 'Không có giao dịch phát sinh';
+    if (subEl) {
+      const topShare = items.length ? items[items.length - 1].cumPct.toFixed(0) : '0';
+      subEl.textContent = allItems.length
+        ? `Top ${items.length}/${allItems.length} mặt hàng (chiếm ${topShare}%) • Tổng ${fmtNum(grandTotal)}`
+        : 'Không có giao dịch phát sinh';
+    }
     const idleMsg = `👆 Rà hoặc chạm thanh vật tư để xem chi tiết • Nhấp để lọc chéo`;
     setReadout(canvasId, idleMsg);
 
@@ -4213,19 +4788,51 @@ function renderAllCharts() {
       const hasSel = selVT.length > 0;
       const g = ctx.createLinearGradient(0, 0, ctx.canvas.clientWidth || 400, 0);
       g.addColorStop(0, gradStart); g.addColorStop(1, gradEnd);
+      const datasets = [{
+        label: 'Số lượng',
+        data: items.map(x => Number(x.val.toFixed(2))),
+        backgroundColor: items.map(x => (!hasSel || selVT.includes(x.label)) ? g : th.dim),
+        borderColor: items.map(x => selVT.includes(x.label) ? accentHex : 'transparent'),
+        borderWidth: items.map(x => selVT.includes(x.label) ? 2 : 0),
+        borderRadius: 6,
+        barPercentage: 0.76,
+        xAxisID: 'x',
+        order: 2
+      }];
+      if (showPareto) {
+        datasets.push({
+          type: 'line',
+          label: 'Tích lũy % (Pareto)',
+          data: items.map(x => Number(x.cumPct.toFixed(1))),
+          xAxisID: 'xPct',
+          borderColor: '#7c3aed',
+          backgroundColor: '#7c3aed',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          order: 1
+        });
+      }
+      const scales = {
+        x: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
+        y: {
+          grid: { display: false },
+          ticks: {
+            color: th.tick, font: { size: mob ? 10 : 11, weight: '600' },
+            callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 34)); }
+          }
+        }
+      };
+      if (showPareto) {
+        scales.xPct = {
+          position: 'top', min: 0, max: 100, grid: { display: false },
+          ticks: { color: '#7c3aed', font: { size: 10, weight: '700' }, stepSize: 20, callback: v => v + '%' }
+        };
+      }
       return {
         type: 'bar',
-        data: {
-          labels: items.map(x => x.label),
-          datasets: [{
-            data: items.map(x => Number(x.val.toFixed(2))),
-            backgroundColor: items.map(x => (!hasSel || selVT.includes(x.label)) ? g : th.dim),
-            borderColor: items.map(x => selVT.includes(x.label) ? accentHex : 'transparent'),
-            borderWidth: items.map(x => selVT.includes(x.label) ? 2 : 0),
-            borderRadius: 6,
-            barPercentage: 0.76
-          }]
-        },
+        data: { labels: items.map(x => x.label), datasets },
         plugins: [bgFillPlugin, barValuePlugin],
         options: {
           responsive: true, maintainAspectRatio: false, indexAxis: 'y',
@@ -4234,85 +4841,87 @@ function renderAllCharts() {
           onClick: (e, els) => { if (els.length) toggleCrossFilter('vat_tu', items[els[0].index].label, e.native); },
           plugins: {
             legend: { display: false },
-            barValues: { enabled: showLbl, mode: 'hbar' },
+            barValues: { enabled: showLbl, mode: 'hbar', datasetIndex: 0 },
             tooltip: {
               enabled: false,
               external({ tooltip }) {
                 if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) { setReadout(cid, idleMsg); return; }
                 const it = items[tooltip.dataPoints[0].dataIndex];
                 if (!it) return;
-                const pct = grandTotal > 0 ? ((it.val / grandTotal) * 100).toFixed(1) : '0';
                 setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:${accentHex}"></i>${escHtml(it.label)}</span>
-                  <span class="cro-item"><span>SL:</span><b style="color:${accentHex}">${fmtNum(it.val)} ${escHtml(it.dvt)} (${pct}%)</b></span>
+                  <span class="cro-item"><span>SL:</span><b style="color:${accentHex}">${fmtNum(it.val)} ${escHtml(it.dvt)} (${it.pct.toFixed(1)}%)</b></span>
+                  ${showPareto ? `<span class="cro-item"><span>Tích lũy:</span><b style="color:#7c3aed">${it.cumPct.toFixed(1)}%</b></span>` : ''}
                   <span class="cro-item"><span>Lượt:</span><b>${fmtNum(it.cnt)}</b></span>`, true);
               }
             }
           },
-          scales: {
-            x: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
-            y: {
-              grid: { display: false },
-              ticks: {
-                color: th.tick, font: { size: mob ? 10 : 11, weight: '600' },
-                callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 36)); }
-              }
-            }
-          }
+          scales
         }
       };
     });
   };
 
-  buildTopVtChart('cNhapVT', 'so_luong_nhap', '#0284c7', '#0284c7', '#38bdf8');
-  buildTopVtChart('cXuatVT', 'so_luong_xuat', '#ea580c', '#dc2626', '#fb923c');
+  buildTopVtChart('cNhapVT', 'so_luong_nhap', '#0284c7', '#0284c7', '#38bdf8', false);
+  buildTopVtChart('cXuatVT', 'so_luong_xuat', '#ea580c', '#dc2626', '#fb923c', true);
 
-  // --- CHART 4: Top Đơn vị cung cấp / Nhận hàng ---
+  // --- CHART 4: TOP ĐƠN VỊ (Tách chế độ Tất cả / Khách nhận / Nhà CC + Số lượng/Số phiếu) ---
   const selDV = state.df.don_vi || [];
+  const dvMode = state.dashDonViMode;
   setChartChip('cDonVi', selDV);
   const rowsDV = getDashCtRowsExcluding('don_vi');
   const dvMap = {};
   rowsDV.forEach(c => {
     const k = c.don_vi_cung_cap || '(Không rõ)';
-    if (!dvMap[k]) dvMap[k] = { label: k, nhap: 0, xuat: 0, total: 0, cnt: 0 };
-    dvMap[k].nhap += c.so_luong_nhap || 0;
-    dvMap[k].xuat += c.so_luong_xuat || 0;
-    dvMap[k].total += (c.so_luong_nhap || 0) + (c.so_luong_xuat || 0);
+    if (!dvMap[k]) dvMap[k] = { label: k, nhap: 0, xuat: 0, phN: new Set(), phX: new Set(), cnt: 0 };
+    if (c.so_luong_nhap > 0) { dvMap[k].nhap += c.so_luong_nhap; dvMap[k].phN.add(c.xuat_nhap_ton_id); }
+    if (c.so_luong_xuat > 0) { dvMap[k].xuat += c.so_luong_xuat; dvMap[k].phX.add(c.xuat_nhap_ton_id); }
     dvMap[k].cnt++;
   });
-  const dvAll = Object.values(dvMap).sort((a, b) => b.total - a.total);
+  const dvAll = Object.values(dvMap).map(x => {
+    const nVal = isTxMode ? x.phN.size : x.nhap;
+    const xVal = isTxMode ? x.phX.size : x.xuat;
+    const score = dvMode === 'xuat' ? xVal : (dvMode === 'nhap' ? nVal : (nVal + xVal));
+    return { ...x, nVal, xVal, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
   const dvItems = dvAll.slice(0, 12);
+  document.getElementById('title_cDonVi').textContent = dvMode === 'xuat'
+    ? 'Top Khách hàng / Đơn vị nhận (Xuất)'
+    : (dvMode === 'nhap' ? 'Top Nhà cung cấp / Nguồn nhập' : 'Top Đơn vị Cung cấp / Nhận hàng');
   document.getElementById('sub_cDonVi').textContent = dvAll.length
-    ? `Top ${dvItems.length}/${dvAll.length} đơn vị / khách hàng`
+    ? `Top ${dvItems.length}/${dvAll.length} đơn vị • Đo theo ${isTxMode ? 'Số phiếu' : 'Số lượng'}`
     : 'Không có dữ liệu đơn vị';
   setReadout('cDonVi', '👆 Rà hoặc chạm thanh đơn vị để xem chi tiết • Nhấp để lọc chéo');
   mountChart('cDonVi', (ctx, isBig, cid) => {
     const hasSel = selDV.length > 0;
+    const ds = [];
+    if (dvMode !== 'xuat') {
+      ds.push({
+        label: isTxMode ? 'Phiếu Nhập' : 'Nhập',
+        data: dvItems.map(x => Number(x.nVal.toFixed(2))),
+        backgroundColor: dvItems.map(x => (!hasSel || selDV.includes(x.label)) ? '#0d9488' : th.dim),
+        borderRadius: 5
+      });
+    }
+    if (dvMode !== 'nhap') {
+      ds.push({
+        label: isTxMode ? 'Phiếu Xuất' : 'Xuất',
+        data: dvItems.map(x => Number(x.xVal.toFixed(2))),
+        backgroundColor: dvItems.map(x => (!hasSel || selDV.includes(x.label)) ? '#7c3aed' : th.dim),
+        borderRadius: 5
+      });
+    }
     return {
       type: 'bar',
-      data: {
-        labels: dvItems.map(x => x.label),
-        datasets: [
-          {
-            label: 'Nhập',
-            data: dvItems.map(x => Number(x.nhap.toFixed(2))),
-            backgroundColor: dvItems.map(x => (!hasSel || selDV.includes(x.label)) ? '#0d9488' : th.dim),
-            borderRadius: 5
-          },
-          {
-            label: 'Xuất',
-            data: dvItems.map(x => Number(x.xuat.toFixed(2))),
-            backgroundColor: dvItems.map(x => (!hasSel || selDV.includes(x.label)) ? '#7c3aed' : th.dim),
-            borderRadius: 5
-          }
-        ]
-      },
-      plugins: [bgFillPlugin],
+      data: { labels: dvItems.map(x => x.label), datasets: ds },
+      plugins: [bgFillPlugin, barValuePlugin],
       options: {
         responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+        layout: { padding: { right: (dvMode !== 'all' && showLbl) ? 54 : 12 } },
         onHover: (e, els) => { if (e.native?.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
         onClick: (e, els) => { if (els.length) toggleCrossFilter('don_vi', dvItems[els[0].index].label, e.native); },
         plugins: {
           legend: { position: 'top', labels: { color: th.tick, usePointStyle: true, boxWidth: 8, font: { size: 11, weight: '700' } } },
+          barValues: { enabled: dvMode !== 'all' && showLbl, mode: 'hbar', datasetIndex: 0 },
           tooltip: {
             enabled: false,
             external({ tooltip }) {
@@ -4323,24 +4932,31 @@ function renderAllCharts() {
               const it = dvItems[tooltip.dataPoints[0].dataIndex];
               if (!it) return;
               setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:#0d9488"></i>${escHtml(it.label)}</span>
-                <span class="cro-item"><span>Nhập:</span><b style="color:#0d9488">${fmtNum(it.nhap)}</b></span>
-                <span class="cro-item"><span>Xuất:</span><b style="color:#7c3aed">${fmtNum(it.xuat)}</b></span>
-                <span class="cro-item"><span>Lượt:</span><b>${fmtNum(it.cnt)}</b></span>`, true);
+                <span class="cro-item"><span>Nhập:</span><b style="color:#0d9488">${fmtNum(it.nhap)} (${it.phN.size} phiếu)</b></span>
+                <span class="cro-item"><span>Xuất:</span><b style="color:#7c3aed">${fmtNum(it.xuat)} (${it.phX.size} phiếu)</b></span>`, true);
             }
           }
         },
         scales: {
-          x: { stacked: true, beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
-          y: { stacked: true, grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 36 : (mob ? 18 : 26)); } } }
+          x: { stacked: dvMode === 'all', beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
+          y: { stacked: dvMode === 'all', grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 36 : (mob ? 18 : 26)); } } }
         }
       }
     };
   });
 
-  // --- CHART 5: Tồn kho hiện tại (Top mặt hàng hoặc Cơ cấu nhóm) ---
+  // --- CHART 5: TỒN KHO HIỆN TẠI (Top tồn / Tồn vs Tồn tối thiểu / Cơ cấu nhóm) ---
   const stockMode = document.getElementById('stockChartMode')?.value || 'items';
   const selVT5 = state.df.vat_tu || [];
   const selGrp5 = state.df.groups || [];
+  const lockedGrp5 = getLockedSingleGroup();
+  const baseVt5 = state.vatTu.filter(v => {
+    if (lockedGrp5 && v.nhom_vat_tu.toLowerCase() !== lockedGrp5.toLowerCase()) return false;
+    if (state.df.groups.length && !state.df.groups.includes(v.nhom_vat_tu)) return false;
+    if (state.df.units.length && !state.df.units.includes(v.don_vi_tinh)) return false;
+    return true;
+  });
+
   if (stockMode === 'group') {
     document.getElementById('title_cTonKho').textContent = 'Cơ cấu Mặt hàng theo Nhóm vật tư';
     setChartChip('cTonKho', selGrp5);
@@ -4363,8 +4979,7 @@ function renderAllCharts() {
           data: gItems.map(x => x.count),
           backgroundColor: gItems.map((x, i) => x.label === 'Sản phẩm' ? '#0284c7' : (x.label === 'Bao bì' ? '#7c3aed' : (x.label === 'Hóa chất' ? '#ea580c' : CHART_PALETTE[i % CHART_PALETTE.length]))),
           offset: gItems.map(x => selGrp5.includes(x.label) ? 12 : 0),
-          borderWidth: 2,
-          borderColor: th.bg
+          borderWidth: 2, borderColor: th.bg
         }]
       },
       plugins: [bgFillPlugin],
@@ -4392,15 +5007,69 @@ function renderAllCharts() {
         }
       }
     }));
+  } else if (stockMode === 'vs_min') {
+    document.getElementById('title_cTonKho').textContent = 'So sánh Tồn hiện tại vs Tồn tối thiểu';
+    setChartChip('cTonKho', selVT5);
+    const minList = baseVt5
+      .filter(v => v.ton_kho_toi_thieu !== null && v.ton_kho_toi_thieu > 0)
+      .sort((a, b) => (a.ton_kho_hien_tai / a.ton_kho_toi_thieu) - (b.ton_kho_hien_tai / b.ton_kho_toi_thieu))
+      .slice(0, 14);
+    document.getElementById('sub_cTonKho').textContent = minList.length
+      ? `${minList.length} mặt hàng có đặt tồn tối thiểu (sát ngưỡng xếp trên)`
+      : 'Chưa có vật tư nào đặt mức Tồn tối thiểu (vào mục Vật tư để thiết lập)';
+    setReadout('cTonKho', '👆 Đỏ: dưới/bằng tối thiểu • Cam: sát ngưỡng • Xanh: an toàn');
+    mountChart('cTonKho', (ctx, isBig, cid) => ({
+      type: 'bar',
+      data: {
+        labels: minList.map(x => x.ten_vat_tu),
+        datasets: [
+          {
+            label: 'Tồn hiện tại',
+            data: minList.map(x => Math.max(0, x.ton_kho_hien_tai)),
+            backgroundColor: minList.map(x => x.ton_kho_hien_tai <= x.ton_kho_toi_thieu ? '#dc2626' : (x.ton_kho_hien_tai <= x.ton_kho_toi_thieu * 1.3 ? '#ea580c' : '#16a34a')),
+            borderRadius: 5
+          },
+          {
+            label: 'Ngưỡng tối thiểu',
+            data: minList.map(x => x.ton_kho_toi_thieu),
+            backgroundColor: isDarkMode() ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.28)',
+            borderRadius: 5
+          }
+        ]
+      },
+      plugins: [bgFillPlugin],
+      options: {
+        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+        onHover: (e, els) => { if (e.native?.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+        onClick: (e, els) => { if (els.length) openStockCard(minList[els[0].index].id); },
+        plugins: {
+          legend: { position: 'top', labels: { color: th.tick, usePointStyle: true, boxWidth: 8, font: { size: 11, weight: '700' } } },
+          tooltip: {
+            enabled: false,
+            external({ tooltip }) {
+              if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
+                setReadout(cid, '👆 Đỏ: dưới/bằng tối thiểu • Cam: sát ngưỡng • Xanh: an toàn');
+                return;
+              }
+              const v = minList[tooltip.dataPoints[0].dataIndex];
+              if (!v) return;
+              const pct = v.ton_kho_toi_thieu > 0 ? Math.round((v.ton_kho_hien_tai / v.ton_kho_toi_thieu) * 100) : 0;
+              setReadout(cid, `<span class="cro-title">${escHtml(v.ten_vat_tu)}</span>
+                <span class="cro-item"><span>Tồn hiện tại:</span><b style="color:${v.ton_kho_hien_tai <= v.ton_kho_toi_thieu ? 'var(--red)' : 'var(--green)'}">${fmtNum(v.ton_kho_hien_tai)} ${escHtml(v.don_vi_tinh)}</b></span>
+                <span class="cro-item"><span>Tối thiểu:</span><b>${fmtNum(v.ton_kho_toi_thieu)} (${pct}%)</b></span>`, true);
+            }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
+          y: { grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 34)); } } }
+        }
+      }
+    }));
   } else {
     document.getElementById('title_cTonKho').textContent = 'Top Tồn kho hiện tại theo Vật tư';
     setChartChip('cTonKho', selVT5);
-    const lockedGrp = getLockedSingleGroup();
-    const stList = state.vatTu.filter(v => {
-      if (lockedGrp && v.nhom_vat_tu.toLowerCase() !== lockedGrp.toLowerCase()) return false;
-      if (state.df.groups.length && !state.df.groups.includes(v.nhom_vat_tu)) return false;
-      return v.ton_kho_hien_tai > 0;
-    }).sort((a, b) => b.ton_kho_hien_tai - a.ton_kho_hien_tai).slice(0, 14);
+    const stList = baseVt5.filter(v => v.ton_kho_hien_tai > 0).sort((a, b) => b.ton_kho_hien_tai - a.ton_kho_hien_tai).slice(0, 14);
     document.getElementById('sub_cTonKho').textContent = `Top ${stList.length} mặt hàng có tồn kho cao nhất`;
     setReadout('cTonKho', '👆 Rà hoặc chạm thanh vật tư để xem tồn kho • Nhấp để lọc chéo');
     mountChart('cTonKho', (ctx, isBig, cid) => {
@@ -4414,8 +5083,7 @@ function renderAllCharts() {
           datasets: [{
             data: stList.map(x => x.ton_kho_hien_tai),
             backgroundColor: stList.map(x => (!hasSel || selVT5.includes(x.ten_vat_tu)) ? g : th.dim),
-            borderRadius: 6,
-            barPercentage: 0.76
+            borderRadius: 6, barPercentage: 0.76
           }]
         },
         plugins: [bgFillPlugin, barValuePlugin],
@@ -4444,12 +5112,80 @@ function renderAllCharts() {
           },
           scales: {
             x: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 } } },
-            y: { grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 36)); } } }
+            y: { grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 34)); } } }
           }
         }
       };
     });
   }
+
+  // --- CHART 6 (MỚI — WIDE): DỰ BÁO SỐ NGÀY ĐỦ DÙNG (DAYS OF SUPPLY) ---
+  const winDays = Number(document.getElementById('dosWindowDays')?.value) || 30;
+  const winCut = new Date(); winCut.setDate(winCut.getDate() - winDays);
+  const winCutStr = toIsoDate(winCut);
+  const outWin = {};
+  state.ct.forEach(c => {
+    if (c.so_luong_xuat > 0 && c.ngay_thuc_hien >= winCutStr && c.vat_tu_id) {
+      outWin[c.vat_tu_id] = (outWin[c.vat_tu_id] || 0) + c.so_luong_xuat;
+    }
+  });
+  const dosItems = getFilteredVatTuForDash().map(v => {
+    const oq = outWin[v.id] || 0;
+    if (oq <= 0 || v.ton_kho_hien_tai <= 0) return null;
+    const rate = oq / winDays;
+    const days = Number((v.ton_kho_hien_tai / rate).toFixed(1));
+    return { v, oq, rate, days };
+  }).filter(Boolean).sort((a, b) => a.days - b.days).slice(0, 14);
+
+  const urgentCnt = dosItems.filter(x => x.days < 7).length;
+  const warnCnt = dosItems.filter(x => x.days >= 7 && x.days <= 15).length;
+  document.getElementById('sub_cDaysSupply').textContent = dosItems.length
+    ? `Tính theo TB xuất ${winDays} ngày gần nhất • 🔴 ${urgentCnt} dưới 7 ngày • 🟠 ${warnCnt} từ 7–15 ngày`
+    : `Không có mặt hàng nào còn tồn và phát sinh xuất trong ${winDays} ngày qua`;
+  const dosIdle = '👆 Nhấp vào thanh vật tư để mở Thẻ kho chi tiết • Đỏ (<7 ngày) cần nhập/sản xuất gấp';
+  setReadout('cDaysSupply', dosIdle);
+
+  mountChart('cDaysSupply', (ctx, isBig, cid) => ({
+    type: 'bar',
+    data: {
+      labels: dosItems.map(x => x.v.ten_vat_tu),
+      datasets: [{
+        label: 'Số ngày đủ dùng',
+        data: dosItems.map(x => Math.min(x.days, 180)),
+        backgroundColor: dosItems.map(x => x.days < 7 ? '#dc2626' : (x.days <= 15 ? '#ea580c' : (x.days <= 30 ? '#0284c7' : '#16a34a'))),
+        borderRadius: 6,
+        barPercentage: 0.74
+      }]
+    },
+    plugins: [bgFillPlugin, barValuePlugin],
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      layout: { padding: { right: showLbl ? 76 : 12 } },
+      onHover: (e, els) => { if (e.native?.target) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      onClick: (e, els) => { if (els.length) openStockCard(dosItems[els[0].index].v.id); },
+      plugins: {
+        legend: { display: false },
+        barValues: { enabled: showLbl, mode: 'hbar', suffix: ' ngày' },
+        tooltip: {
+          enabled: false,
+          external({ tooltip }) {
+            if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) { setReadout(cid, dosIdle); return; }
+            const it = dosItems[tooltip.dataPoints[0].dataIndex];
+            if (!it) return;
+            const col = it.days < 7 ? 'var(--red)' : (it.days <= 15 ? 'var(--orange)' : 'var(--green)');
+            setReadout(cid, `<span class="cro-title"><i class="cro-dot" style="background:${col}"></i>${escHtml(it.v.ten_vat_tu)}</span>
+              <span class="cro-item"><span>Đủ dùng:</span><b style="color:${col}">~${fmtNum(it.days)} ngày</b></span>
+              <span class="cro-item"><span>Tồn hiện tại:</span><b>${fmtNum(it.v.ton_kho_hien_tai)} ${escHtml(it.v.don_vi_tinh)}</b></span>
+              <span class="cro-item"><span>Xuất TB/${winDays}n:</span><b>${fmtNum(it.rate)}/ngày</b></span>`, true);
+          }
+        }
+      },
+      scales: {
+        x: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.muted, font: { size: 10.5 }, callback: v => v + ' ng' } },
+        y: { grid: { display: false }, ticks: { color: th.tick, font: { size: mob ? 10 : 11, weight: '600' }, callback: function(v) { return truncStr(this.getLabelForValue(v), isBig ? 48 : (mob ? 20 : 40)); } } }
+      }
+    }
+  }));
 }
 
 function downloadChartPng(canvasId, name) {
@@ -4493,20 +5229,24 @@ function refreshExpandedChartIfOpen() {
   }
 }
 
-/* ---------- DASHBOARD SYNCHRONIZED TABLES ---------- */
+/* ---------- DASHBOARD SYNCHRONIZED TABLES (Gom theo vat_tu_id + XNT chuẩn theo kỳ) ---------- */
 function renderDashTables() {
   const rows = getDashCtRowsExcluding(null);
 
-  // 1. Summary Nhập & Xuất tables
   const makeSum = (field) => {
     const map = {};
     let total = 0;
     rows.forEach(c => {
       const q = Number(c[field]) || 0;
-      if (q <= 0 || !c.ten_vat_tu) return;
+      if (q <= 0) return;
+      const vid = c.vat_tu_id || c.ten_vat_tu;
+      if (!vid) return;
+      const master = state.vtMap[c.vat_tu_id];
+      const ten = master ? master.ten_vat_tu : c.ten_vat_tu;
+      const dvt = master ? master.don_vi_tinh : (c.don_vi_tinh || '');
       total += q;
-      if (!map[c.ten_vat_tu]) map[c.ten_vat_tu] = { ten: c.ten_vat_tu, dvt: c.don_vi_tinh || '', val: 0 };
-      map[c.ten_vat_tu].val += q;
+      if (!map[vid]) map[vid] = { id: vid, ten, dvt, val: 0 };
+      map[vid].val += q;
     });
     return { list: Object.values(map).sort((a, b) => b.val - a.val), total };
   };
@@ -4515,7 +5255,7 @@ function renderDashTables() {
   document.getElementById('sumNhapCnt').textContent = fmtNum(sN.list.length);
   document.getElementById('sumXuatCnt').textContent = fmtNum(sX.list.length);
   document.getElementById('dashSumNhapBody').innerHTML = sN.list.length
-    ? sN.list.map(x => { const fav = isFavVatTuByName(x.ten); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
+    ? sN.list.map(x => { const fav = isFavVatTu(x.id); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
         <td class="sticky-col wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
         <td>${escHtml(x.dvt)}</td>
         <td class="num" style="color:var(--primary); font-weight:800;">${fmtNum(x.val)}</td>
@@ -4524,7 +5264,7 @@ function renderDashTables() {
     : '<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--muted);">Không có dữ liệu nhập kho</td></tr>';
 
   document.getElementById('dashSumXuatBody').innerHTML = sX.list.length
-    ? sX.list.map(x => { const fav = isFavVatTuByName(x.ten); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
+    ? sX.list.map(x => { const fav = isFavVatTu(x.id); return `<tr class="${fav ? 'vt-row-fav' : ''}" style="cursor:pointer;" data-vt="${escHtml(x.ten)}" onclick="toggleCrossFilter('vat_tu', this.dataset.vt)">
         <td class="sticky-col wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(x.ten)}</b></td>
         <td>${escHtml(x.dvt)}</td>
         <td class="num" style="color:var(--red); font-weight:800;">${fmtNum(x.val)}</td>
@@ -4532,7 +5272,6 @@ function renderDashTables() {
       </tr>`; }).join('')
     : '<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--muted);">Không có dữ liệu xuất kho</td></tr>';
 
-  // 2. Detail ledger table (Tên vật tư frozen at col 1)
   const q = toStr(document.getElementById('dashCtSearch')?.value).toLowerCase();
   const filtered = q ? rows.filter(c => `${c.ma_phieu||''} ${c.ten_vat_tu} ${c.don_vi_cung_cap} ${c.nhom_vat_tu} ${c.ghi_chu}`.toLowerCase().includes(q)) : rows;
   document.getElementById('dashCtCount').textContent = fmtNum(filtered.length);
@@ -4560,23 +5299,21 @@ function renderDashTables() {
 }
 
 function getStockPriorityRank(v) {
-  if (v.is_out_active && v.has_both_io) return 0;      // 1A. Có cả nhập & xuất, hiện tại đang hết hàng (<= 0)
-  if (v.is_out_active) return 1;                       // 1B. Có phát sinh nhập hoặc xuất, hiện tại hết hàng (<= 0)
-  if (v.is_low_warn && v.has_activity) return 2;       // 2A. Có phát sinh nhập/xuất & đang cảnh báo sắp hết
-  if (v.is_low_warn) return 3;                         // 2B. Đang cảnh báo sắp hết (<= tồn tối thiểu)
-  if (v.ton_kho_hien_tai > 0) return 4;                // 3.  Còn hàng (> 0)
-  return 5;                                            // 4.  Chưa phát sinh (đầu kỳ = 0, nhập = 0, xuất = 0)
+  if (v.is_out_active && v.has_both_io) return 0;
+  if (v.is_out_active) return 1;
+  if (v.is_low_warn && v.has_activity) return 2;
+  if (v.is_low_warn) return 3;
+  if (v.ton_kho_hien_tai > 0) return 4;
+  return 5;
 }
 
 function compareStockPriority(a, b) {
   const ra = getStockPriorityRank(a), rb = getStockPriorityRank(b);
   if (ra !== rb) return ra - rb;
   if (ra <= 1) {
-    // Trong nhóm hết hàng có phát sinh: xếp tổng lượng giao dịch (nhập + xuất) lớn nhất lên đầu
     const actDiff = (b.tong_nhap + b.tong_xuat) - (a.tong_nhap + a.tong_xuat);
     if (Math.abs(actDiff) > 1e-6) return actDiff;
   } else if (ra <= 3) {
-    // Trong nhóm cảnh báo sắp hết: tỷ lệ tồn / mức tối thiểu thấp nhất lên đầu
     const ratioA = a.ton_kho_toi_thieu > 0 ? a.ton_kho_hien_tai / a.ton_kho_toi_thieu : a.ton_kho_hien_tai;
     const ratioB = b.ton_kho_toi_thieu > 0 ? b.ton_kho_hien_tai / b.ton_kho_toi_thieu : b.ton_kho_hien_tai;
     if (Math.abs(ratioA - ratioB) > 1e-6) return ratioA - ratioB;
@@ -4588,39 +5325,65 @@ function compareStockPriority(a, b) {
   return a.ten_vat_tu.localeCompare(b.ten_vat_tu, 'vi');
 }
 
-function toggleDashStockAlertOnly() {
-  state.dashStockAlertOnly = !state.dashStockAlertOnly;
+function toggleDashStockFilter(mode) {
+  state.dashStockFilter = (state.dashStockFilter === mode) ? 'all' : mode;
   renderDashStockTable();
 }
 
 function renderDashStockTable() {
   const q = toStr(document.getElementById('dashStockSearch')?.value).toLowerCase();
-  const baseList = getFilteredVatTuForDash().filter(v => !q || `${v.id} ${v.ten_vat_tu} ${v.nhom_vat_tu}`.toLowerCase().includes(q));
-  const alertCnt = baseList.filter(v => v.is_out_active || v.is_low_warn).length;
+  const baseVt = getFilteredVatTuForDash().filter(v => !q || `${v.id} ${v.ten_vat_tu} ${v.nhom_vat_tu}`.toLowerCase().includes(q));
+  const xntList = computePeriodXntList(baseVt);
+  const isPeriod = !!(state.df.from || state.df.to);
+
+  // Update dynamic headers & period banner
+  document.getElementById('thStockOpen').textContent = isPeriod ? 'Tồn đầu kỳ lọc' : 'Tồn đầu kỳ';
+  document.getElementById('thStockIn').textContent = isPeriod ? 'Nhập trong kỳ' : 'Tổng nhập';
+  document.getElementById('thStockOut').textContent = isPeriod ? 'Xuất trong kỳ' : 'Tổng xuất';
+  document.getElementById('thStockClose').textContent = isPeriod ? 'Tồn cuối kỳ' : 'Tồn hiện tại';
+
+  const pBan = document.getElementById('dashPeriodXntBanner');
+  if (pBan) {
+    if (isPeriod) {
+      pBan.classList.add('show');
+      pBan.innerHTML = `<span>📅 Đang tính chuẩn sổ Xuất–Nhập–Tồn theo kỳ: <b>${state.df.from ? fmtDateVN(state.df.from) : 'Đầu sổ'} → ${state.df.to ? fmtDateVN(state.df.to) : 'Hiện tại'}</b> (Tồn đầu kỳ lọc đã cộng dồn mọi phát sinh trước ngày bắt đầu).</span>`;
+    } else {
+      pBan.classList.remove('show');
+      pBan.innerHTML = '';
+    }
+  }
+
+  const alertCnt = xntList.filter(r => r.v.is_out_active || r.v.is_low_warn).length;
+  const deadCnt = xntList.filter(r => r.v.is_dead_stock).length;
 
   const alertBadge = document.getElementById('dashStockAlertBadge');
-  if (alertBadge) {
-    alertBadge.style.display = alertCnt > 0 ? 'inline-flex' : 'none';
-    alertBadge.textContent = `⚠ ${fmtNum(alertCnt)} hết / sắp hết`;
-  }
+  if (alertBadge) { alertBadge.style.display = alertCnt > 0 ? 'inline-flex' : 'none'; alertBadge.textContent = `⚠ ${fmtNum(alertCnt)} hết / sắp hết`; }
+  const deadBadge = document.getElementById('dashStockDeadBadge');
+  if (deadBadge) { deadBadge.style.display = deadCnt > 0 ? 'inline-flex' : 'none'; deadBadge.textContent = `🐢 ${fmtNum(deadCnt)} tồn đọng`; }
+
   const alertBtn = document.getElementById('btnDashStockAlertOnly');
-  if (alertBtn) {
-    alertBtn.classList.toggle('active', state.dashStockAlertOnly);
-    alertBtn.classList.toggle('p-red', state.dashStockAlertOnly);
-  }
+  if (alertBtn) { alertBtn.classList.toggle('active', state.dashStockFilter === 'alert'); alertBtn.classList.toggle('p-red', state.dashStockFilter === 'alert'); }
+  const deadBtn = document.getElementById('btnDashStockDeadOnly');
+  if (deadBtn) { deadBtn.classList.toggle('active', state.dashStockFilter === 'dead'); deadBtn.classList.toggle('p-purple', state.dashStockFilter === 'dead'); }
 
-  const list = (state.dashStockAlertOnly ? baseList.filter(v => v.is_out_active || v.is_low_warn) : baseList)
-    .slice()
-    .sort(compareStockPriority);
+  const filtered = xntList.filter(r => {
+    if (state.dashStockFilter === 'alert') return r.v.is_out_active || r.v.is_low_warn;
+    if (state.dashStockFilter === 'dead') return r.v.is_dead_stock;
+    return true;
+  }).sort((a, b) => {
+    if (state.dashStockFilter === 'dead') return (b.v.days_since_out ?? 9999) - (a.v.days_since_out ?? 9999);
+    return compareStockPriority(a.v, b.v);
+  });
 
-  document.getElementById('dashStockCount').textContent = fmtNum(list.length);
-  document.getElementById('dashStockBody').innerHTML = list.length
-    ? list.map(v => {
+  document.getElementById('dashStockCount').textContent = fmtNum(filtered.length);
+  document.getElementById('dashStockBody').innerHTML = filtered.length
+    ? filtered.map(r => {
+        const v = r.v;
         const fav = isFavVatTu(v.id);
         let rowCls = fav ? 'vt-row-fav' : '';
         let stTag = '';
         let tonColor = 'var(--green)';
-        if (v.is_out_active) {
+        if (r.close <= 0 && (v.has_activity || r.inQty > 0 || r.outQty > 0)) {
           rowCls = 'stock-row-out';
           stTag = '<span class="tag tag-red">⚠ Hết hàng</span>';
           tonColor = 'var(--red)';
@@ -4628,7 +5391,11 @@ function renderDashStockTable() {
           rowCls = 'stock-row-low';
           stTag = `<span class="tag tag-orange">⚠ Sắp hết (≤ ${fmtNum(v.ton_kho_toi_thieu)})</span>`;
           tonColor = 'var(--orange)';
-        } else if (v.ton_kho_hien_tai > 0) {
+        } else if (v.is_dead_stock) {
+          rowCls = 'stock-row-dead';
+          stTag = `<span class="tag tag-purple">🐢 ${v.days_since_out !== null ? v.days_since_out + ' ngày chưa xuất' : 'Chưa từng xuất'}</span>`;
+          tonColor = 'var(--purple)';
+        } else if (r.close > 0) {
           stTag = '<span class="tag tag-green">Còn hàng</span>';
           tonColor = 'var(--green)';
         } else {
@@ -4636,18 +5403,22 @@ function renderDashStockTable() {
           stTag = '<span class="tag tag-muted">Chưa phát sinh</span>';
           tonColor = 'var(--muted)';
         }
+        const dosCell = v.days_of_supply !== null
+          ? `<span style="font-weight:800; color:${v.days_of_supply < 7 ? 'var(--red)' : (v.days_of_supply <= 15 ? 'var(--orange)' : 'var(--teal)')};">~${fmtNum(v.days_of_supply)} ng</span>`
+          : '<span style="color:var(--muted);">—</span>';
         return `<tr class="${rowCls}" style="cursor:pointer;" onclick="openStockCard('${escHtml(v.id)}')">
           <td class="sticky-col wrap-cell">${fav ? '<span style="color:#7c3aed; margin-right:4px;">★</span>' : ''}<b class="${fav ? 'vt-name-fav' : ''}">${escHtml(v.ten_vat_tu)}</b></td>
           <td class="grp-hideable">${getGroupBadgeHtml(v.nhom_vat_tu)}</td>
           <td>${escHtml(v.don_vi_tinh)}</td>
-          <td class="num">${fmtNum(v.ton_kho_dau_ky)}</td>
-          <td class="num" style="color:var(--primary); font-weight:${v.tong_nhap > 0 ? '700' : '400'};">${fmtNum(v.tong_nhap)}</td>
-          <td class="num" style="color:var(--red); font-weight:${v.tong_xuat > 0 ? '700' : '400'};">${fmtNum(v.tong_xuat)}</td>
-          <td class="num" style="font-weight:800; color:${tonColor};">${fmtNum(v.ton_kho_hien_tai)}</td>
+          <td class="num">${fmtNum(r.open)}</td>
+          <td class="num" style="color:var(--primary); font-weight:${r.inQty > 0 ? '700' : '400'};">${fmtNum(r.inQty)}</td>
+          <td class="num" style="color:var(--red); font-weight:${r.outQty > 0 ? '700' : '400'};">${fmtNum(r.outQty)}</td>
+          <td class="num" style="font-weight:800; color:${tonColor};">${fmtNum(r.close)}</td>
+          <td class="num">${dosCell}</td>
           <td>${stTag}</td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--muted);">Không có vật tư nào khớp điều kiện.</td></tr>';
+    : '<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--muted);">Không có vật tư nào khớp điều kiện.</td></tr>';
 }
 
 function renderPagination(elId, page, totalPages, totalItems, onPage) {
@@ -4673,6 +5444,11 @@ function toggleVtLowFilter() {
 
 function toggleVtFavFilter() {
   state.vtFavOnly = !state.vtFavOnly;
+  renderVatTuView();
+}
+
+function toggleVtDeadFilter() {
+  state.vtDeadOnly = !state.vtDeadOnly;
   renderVatTuView();
 }
 
@@ -4706,12 +5482,20 @@ function renderVatTuView() {
   const lowBtn = document.getElementById('btnVtLowOnly');
   lowBtn.classList.toggle('active', state.vtLowOnly);
   lowBtn.classList.toggle('p-red', state.vtLowOnly);
+  const deadCntVt = base.filter(v => v.is_dead_stock).length;
+  const deadBtn = document.getElementById('btnVtDeadOnly');
+  if (deadBtn) {
+    deadBtn.classList.toggle('active', state.vtDeadOnly);
+    deadBtn.classList.toggle('p-purple', state.vtDeadOnly);
+    deadBtn.innerHTML = `🐢 Tồn đọng <span class="pill-cnt">${fmtNum(deadCntVt)}</span>`;
+  }
 
   const q = toStr(document.getElementById('vtSearch')?.value).toLowerCase();
   const list = base.filter(v => {
     if (state.vtGroup && v.nhom_vat_tu !== state.vtGroup) return false;
     if (state.vtFavOnly && !isFavVatTu(v.id)) return false;
     if (state.vtLowOnly && !v.is_low) return false;
+    if (state.vtDeadOnly && !v.is_dead_stock) return false;
     if (q && !`${v.id} ${v.ten_vat_tu} ${v.nhom_vat_tu} ${v.don_vi_tinh} ${v.ghi_chu}`.toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => a.nhom_vat_tu.localeCompare(b.nhom_vat_tu, 'vi')
@@ -4864,6 +5648,7 @@ async function saveVatTuForm() {
       updated_by: author
     };
     if (!editId) { payload.nguoi_tao = author; payload.ngay_tao = new Date().toISOString(); }
+    markLocalWrite();
     const { error } = await cloud.client.from('vat_tu').upsert(payload, { onConflict: 'id' });
     if (error) throw error;
     closeModal('modalVatTu');
@@ -4884,6 +5669,7 @@ async function deleteVatTu(id) {
   if (usedCnt > 0 && !confirm(`Vật tư "${v.ten_vat_tu}" đang xuất hiện trong ${usedCnt} dòng phiếu xuất/nhập. Bạn có chắc vẫn muốn xóa khỏi danh mục không?`)) return;
   if (usedCnt === 0 && !confirm(`Xóa vật tư "${v.ten_vat_tu}" (${id})?`)) return;
   try {
+    markLocalWrite();
     const { error } = await cloud.client.from('vat_tu').delete().eq('id', id);
     if (error) throw error;
     await loadAllDataFromCloud(false);
@@ -5345,22 +6131,29 @@ function openVoucherModal(phieuId = null, presetVtId = null) {
 }
 
 async function handleVoucherFileSelect(ev) {
-  const file = ev.target.files[0];
+  const rawFile = ev.target.files[0];
   ev.target.value = '';
-  if (!file) return;
-  if (file.size > 10 * 1024 * 1024) { showToast('Tệp chứng từ vượt quá 10 MB.', 'error'); return; }
+  if (!rawFile) return;
+  if (rawFile.size > 15 * 1024 * 1024) { showToast('Tệp chứng từ vượt quá 15 MB.', 'error'); return; }
   const st = document.getElementById('vFileStatus');
-  st.textContent = 'Đang tải tệp lên...';
+  st.textContent = rawFile.type.startsWith('image/') ? 'Đang nén ảnh & tải lên...' : 'Đang tải tệp lên...';
   try {
+    const prevUrl = toStr(document.getElementById('vFileUrl').value);
+    const file = await compressImageFile(rawFile, 1400, 0.78);
     const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
     const path = `ct_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const { error } = await cloud.client.storage.from('chung-tu').upload(path, file, { upsert: true });
     if (error) throw error;
     const { data } = cloud.client.storage.from('chung-tu').getPublicUrl(path);
     document.getElementById('vFileUrl').value = data.publicUrl;
-    st.textContent = `✓ ${file.name}`;
+    const savedKb = Math.max(1, Math.round(file.size / 1024));
+    st.textContent = `✓ ${file.name} (${savedKb} KB)`;
     document.getElementById('btnClearVFile').style.display = 'inline-flex';
-    showToast('Đã tải tệp chứng từ lên Cloud!', 'success');
+    // Dọn file cũ nếu thay chứng từ mới cho phiếu chưa lưu
+    const editId = toStr(document.getElementById('vEditId').value);
+    const savedOldUrl = editId ? toStr(state.phieuMap[editId]?.file_chung_tu) : '';
+    if (prevUrl && prevUrl !== savedOldUrl) removeStorageFileByUrl(prevUrl);
+    showToast(`Đã tải chứng từ lên Cloud (${savedKb} KB)!`, 'success');
   } catch (err) {
     st.textContent = 'Lỗi tải tệp';
     showToast('Lỗi tải tệp chứng từ: ' + (err.message || err), 'error');
@@ -5385,6 +6178,16 @@ async function saveVoucherForm() {
   const fileUrl = toStr(document.getElementById('vFileUrl').value);
 
   if (!maPhieu || !ngay) { showToast('Vui lòng nhập Mã phiếu và Ngày thực hiện.', 'error'); return; }
+
+  // Kiểm tra trùng mã phiếu trước khi lưu
+  const dup = state.phieu.find(p => p.id !== editId && toStr(p.ma_phieu).toLowerCase() === maPhieu.toLowerCase());
+  if (dup) {
+    const nextSuggest = suggestNextMaPhieu(loai);
+    if (!confirm(`Mã phiếu "${maPhieu}" đã tồn tại (ngày ${fmtDateVN(dup.ngay_thuc_hien)}). Bạn có chắc vẫn muốn dùng trùng mã này không?\n(Gợi ý mã kế tiếp: ${nextSuggest})`)) {
+      document.getElementById('vMaPhieu').value = nextSuggest;
+      return;
+    }
+  }
 
   const lineRows = [];
   let hasNegativeWarn = false;
@@ -5414,6 +6217,7 @@ async function saveVoucherForm() {
     return;
   }
 
+  const oldSavedFile = editId ? toStr(state.phieuMap[editId]?.file_chung_tu) : '';
   const btn = document.getElementById('btnSaveVoucher');
   btn.disabled = true;
   try {
@@ -5434,14 +6238,6 @@ async function saveVoucherForm() {
     };
     if (!editId) { phPayload.ngay_tao = nowIso; phPayload.nguoi_tao = author; }
 
-    const { error: e1 } = await cloud.client.from('xuat_nhap_ton').upsert(phPayload, { onConflict: 'id' });
-    if (e1) throw e1;
-
-    if (editId) {
-      const { error: eDel } = await cloud.client.from('xuat_nhap_ton_ct').delete().eq('xuat_nhap_ton_id', editId);
-      if (eDel) throw eDel;
-    }
-
     const ctPayloads = lineRows.map((l, idx) => ({
       id: `CT_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
       xuat_nhap_ton_id: phieuId,
@@ -5460,12 +6256,36 @@ async function saveVoucherForm() {
       updated_by: author
     }));
 
-    const { error: e2 } = await cloud.client.from('xuat_nhap_ton_ct').insert(ctPayloads);
-    if (e2) throw e2;
+    markLocalWrite();
+    // Ưu tiên lưu Atomic 1 transaction qua PostgreSQL RPC (chống mất dòng chi tiết khi rớt mạng)
+    let savedByRpc = false;
+    const { error: rpcErr } = await cloud.client.rpc('save_voucher_atomic', {
+      p_header: phPayload,
+      p_lines: ctPayloads,
+      p_is_edit: !!editId
+    });
+    if (!rpcErr) {
+      savedByRpc = true;
+    } else if (/save_voucher_atomic|42883|PGRST202|Could not find the function/i.test(rpcErr.message || rpcErr.code || '')) {
+      // Fallback tự động nếu Admin chưa chạy file supabase_upgrade_v3.sql
+      const { error: e1 } = await cloud.client.from('xuat_nhap_ton').upsert(phPayload, { onConflict: 'id' });
+      if (e1) throw e1;
+      if (editId) {
+        const { error: eDel } = await cloud.client.from('xuat_nhap_ton_ct').delete().eq('xuat_nhap_ton_id', editId);
+        if (eDel) throw eDel;
+      }
+      const { error: e2 } = await cloud.client.from('xuat_nhap_ton_ct').insert(ctPayloads);
+      if (e2) throw e2;
+    } else {
+      throw rpcErr;
+    }
+
+    // Dọn file chứng từ cũ trên Storage nếu đã bị thay hoặc gỡ bỏ
+    if (oldSavedFile && oldSavedFile !== fileUrl) removeStorageFileByUrl(oldSavedFile);
 
     closeModal('modalVoucher');
     await loadAllDataFromCloud(false);
-    showToast(`Đã lưu phiếu ${maPhieu} (${lineRows.length} mặt hàng)!`, 'success');
+    showToast(`Đã lưu phiếu ${maPhieu} (${lineRows.length} mặt hàng)${savedByRpc ? '' : ' • lưu chuẩn'}!`, 'success');
   } catch (err) {
     showToast('Lỗi lưu phiếu: ' + (err.message || err), 'error');
   } finally {
@@ -5479,8 +6299,10 @@ async function deleteVoucher(phieuId) {
   if (!p) return;
   if (!confirm(`Xóa phiếu ${p.ma_phieu || p.id} (${p.loai_phieu}, ngày ${fmtDateVN(p.ngay_thuc_hien)}) và toàn bộ dòng vật tư bên trong?`)) return;
   try {
+    markLocalWrite();
     const { error } = await cloud.client.from('xuat_nhap_ton').delete().eq('id', phieuId);
     if (error) throw error;
+    if (p.file_chung_tu) removeStorageFileByUrl(p.file_chung_tu);
     await loadAllDataFromCloud(false);
     showToast(`Đã xóa phiếu ${p.ma_phieu || p.id}.`, 'success');
   } catch (err) {
@@ -5596,6 +6418,8 @@ function openAccountModal() {
   document.getElementById('accRole').textContent = rMap[cloud.perm?.role] || 'Thành viên';
   const grps = getAllowedGroups();
   document.getElementById('accGroups').textContent = grps.includes('*') ? 'Tất cả nhóm vật tư' : grps.join(', ');
+  const verEl = document.getElementById('accAppVersion');
+  if (verEl) verEl.textContent = APP_VERSION;
   document.getElementById('myPw1').value = '';
   document.getElementById('myPw2').value = '';
   document.getElementById('myPwMsg').style.display = 'none';
@@ -5968,6 +6792,7 @@ async function quickAddAdminVatTu() {
   btn.disabled = true;
   try {
     const author = toStr(cloud.perm?.display_name) || cloud.user?.email || 'Admin';
+    markLocalWrite();
     const { error } = await cloud.client.from('vat_tu').insert({
       id, nhom_vat_tu: nhom, ten_vat_tu: ten, don_vi_tinh: dvt,
       ton_kho_dau_ky: dauKy, ton_kho_toi_thieu: minVal, ghi_chu: ghiChu,
@@ -6022,6 +6847,7 @@ async function saveOneAdminVtRow(btnEl) {
   if (!payload.ten_vat_tu) { showToast('Tên vật tư không được để trống.', 'error'); return; }
   btnEl.disabled = true;
   try {
+    markLocalWrite();
     const { error } = await cloud.client.from('vat_tu').update(payload).eq('id', payload.id);
     if (error) throw error;
     _dirtyAdminVtIds.delete(payload.id);
@@ -6046,6 +6872,7 @@ async function saveAllDirtyAdminVt() {
   if (!rows.length) { _dirtyAdminVtIds.clear(); updateDirtyAdminVtBtn(); return; }
   setLoading(true, `Đang lưu ${rows.length} dòng vật tư lên Supabase...`);
   try {
+    markLocalWrite();
     await upsertBatched('vat_tu', rows, 100);
     _dirtyAdminVtIds.clear();
     await loadAllDataFromCloud(false);
@@ -6103,8 +6930,10 @@ async function handleExcelImport(ev) {
   if (!file) return;
   if (!isAdmin()) { showToast('Chỉ Admin mới có quyền nạp dữ liệu Excel lên máy chủ.', 'error'); return; }
 
-  setLoading(true, `Đang đọc & nạp file ${file.name} lên Supabase...`);
+  setLoading(true, `Đang nạp thư viện Excel & đọc file ${file.name}...`);
   try {
+    await ensureXlsxLoaded();
+    markLocalWrite();
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     const author = toStr(cloud.perm?.display_name) || cloud.user?.email || 'Admin';
@@ -6235,78 +7064,122 @@ async function handleExcelImport(ev) {
   }
 }
 
-function exportDashboardExcel() {
+async function exportDashboardExcel() {
   if (!canExcel()) return;
-  const rows = getDashCtRowsExcluding(null);
-  const stock = getFilteredVatTuForDash();
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(c => ({
-    'Ngày thực hiện': fmtDateVN(c.ngay_thuc_hien),
-    'Mã phiếu': c.ma_phieu || c.xuat_nhap_ton_id,
-    'Loại phiếu': c.loai_phieu,
-    'Nhóm vật tư': c.nhom_vat_tu,
-    'Đơn vị': c.don_vi_cung_cap,
-    'Tên vật tư': c.ten_vat_tu,
-    'ĐVT': c.don_vi_tinh,
-    'SL Nhập': c.so_luong_nhap || '',
-    'SL Xuất': c.so_luong_xuat || '',
-    'Ghi chú': c.ghi_chu
-  }))), 'Chi_Tiet_XNT');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stock.map(v => ({
-    'Mã VT': v.id, 'Nhóm vật tư': v.nhom_vat_tu, 'Tên vật tư': v.ten_vat_tu, 'ĐVT': v.don_vi_tinh,
-    'Tồn đầu kỳ': v.ton_kho_dau_ky, 'Tổng nhập': v.tong_nhap, 'Tổng xuất': v.tong_xuat, 'Tồn hiện tại': v.ton_kho_hien_tai
-  }))), 'Ton_Kho_Hien_Tai');
-  XLSX.writeFile(wb, `Thong_Ke_Xuong_Trung_Tam_${todayIso()}.xlsx`);
-  showToast('Đã xuất báo cáo Thống kê Excel!', 'success');
+  try {
+    setLoading(true, 'Đang tạo báo cáo Excel...');
+    await ensureXlsxLoaded();
+    const rows = getDashCtRowsExcluding(null);
+    const xntList = computePeriodXntList(getFilteredVatTuForDash());
+    const isPeriod = !!(state.df.from || state.df.to);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(xntList.map(r => ({
+      'Mã VT': r.v.id,
+      'Nhóm vật tư': r.v.nhom_vat_tu,
+      'Tên vật tư': r.v.ten_vat_tu,
+      'ĐVT': r.v.don_vi_tinh,
+      [isPeriod ? 'Tồn đầu kỳ lọc' : 'Tồn đầu kỳ']: r.open,
+      [isPeriod ? 'Nhập trong kỳ' : 'Tổng nhập']: r.inQty,
+      [isPeriod ? 'Xuất trong kỳ' : 'Tổng xuất']: r.outQty,
+      [isPeriod ? 'Tồn cuối kỳ' : 'Tồn hiện tại']: r.close,
+      'Dự báo đủ dùng (ngày)': r.v.days_of_supply ?? '',
+      'Xuất gần nhất': r.v.last_out_date ? fmtDateVN(r.v.last_out_date) : '',
+      'Tồn đọng (>60 ngày)': r.v.is_dead_stock ? 'Có' : ''
+    }))), 'Bao_Cao_XNT_Theo_Ky');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(c => ({
+      'Ngày thực hiện': fmtDateVN(c.ngay_thuc_hien),
+      'Mã phiếu': c.ma_phieu || c.xuat_nhap_ton_id,
+      'Loại phiếu': c.loai_phieu,
+      'Nhóm vật tư': c.nhom_vat_tu,
+      'Đơn vị': c.don_vi_cung_cap,
+      'Tên vật tư': c.ten_vat_tu,
+      'ĐVT': c.don_vi_tinh,
+      'SL Nhập': c.so_luong_nhap || '',
+      'SL Xuất': c.so_luong_xuat || '',
+      'Ghi chú': c.ghi_chu
+    }))), 'Chi_Tiet_XNT');
+    XLSX.writeFile(wb, `Thong_Ke_Xuong_Trung_Tam_${todayIso()}.xlsx`);
+    showToast('Đã xuất báo cáo Thống kê & XNT theo kỳ ra Excel!', 'success');
+  } catch (err) {
+    showToast('Lỗi xuất Excel: ' + (err.message || err), 'error');
+  } finally {
+    setLoading(false);
+  }
 }
 
-function exportVatTuExcel() {
+async function exportVatTuExcel() {
   if (!canExcel()) return;
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.vatTu.map(v => ({
-    id: v.id, nhom_vat_tu: v.nhom_vat_tu, ten_vat_tu: v.ten_vat_tu, don_vi_tinh: v.don_vi_tinh,
-    ton_kho_dau_ky: v.ton_kho_dau_ky, tong_nhap: v.tong_nhap, tong_xuat: v.tong_xuat,
-    ton_kho_hien_tai: v.ton_kho_hien_tai, ton_kho_toi_thieu: v.ton_kho_toi_thieu ?? '', ghi_chu: v.ghi_chu
-  }))), 'VAT_TU');
-  XLSX.writeFile(wb, `VAT_TU_${todayIso()}.xlsx`);
+  try {
+    setLoading(true, 'Đang xuất Excel Vật tư...');
+    await ensureXlsxLoaded();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.vatTu.map(v => ({
+      id: v.id, nhom_vat_tu: v.nhom_vat_tu, ten_vat_tu: v.ten_vat_tu, don_vi_tinh: v.don_vi_tinh,
+      ton_kho_dau_ky: v.ton_kho_dau_ky, tong_nhap: v.tong_nhap, tong_xuat: v.tong_xuat,
+      ton_kho_hien_tai: v.ton_kho_hien_tai, ton_kho_toi_thieu: v.ton_kho_toi_thieu ?? '',
+      du_bao_ngay_dung: v.days_of_supply ?? '', xuat_gan_nhat: v.last_out_date ? fmtDateVN(v.last_out_date) : '',
+      ghi_chu: v.ghi_chu
+    }))), 'VAT_TU');
+    XLSX.writeFile(wb, `VAT_TU_${todayIso()}.xlsx`);
+  } catch (err) {
+    showToast('Lỗi xuất Excel: ' + (err.message || err), 'error');
+  } finally {
+    setLoading(false);
+  }
 }
 
-function exportVouchersExcel() {
+async function exportVouchersExcel() {
   if (!canExcel()) return;
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.phieu.map(p => ({
-    id: p.id, ma_phieu: p.ma_phieu, loai_phieu: p.loai_phieu, nhom_vat_tu: p.nhom_vat_tu,
-    ngay_thuc_hien: fmtDateVN(p.ngay_thuc_hien), don_vi_cung_cap: p.don_vi_cung_cap,
-    file_chung_tu: p.file_chung_tu, ghi_chu: p.ghi_chu, nguoi_tao: p.nguoi_tao
-  }))), 'XUAT_NHAP_TON');
-  XLSX.writeFile(wb, `PHIEU_XNT_${todayIso()}.xlsx`);
+  try {
+    setLoading(true, 'Đang xuất Excel Phiếu...');
+    await ensureXlsxLoaded();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.phieu.map(p => ({
+      id: p.id, ma_phieu: p.ma_phieu, loai_phieu: p.loai_phieu, nhom_vat_tu: p.nhom_vat_tu,
+      ngay_thuc_hien: fmtDateVN(p.ngay_thuc_hien), don_vi_cung_cap: p.don_vi_cung_cap,
+      file_chung_tu: p.file_chung_tu, ghi_chu: p.ghi_chu, nguoi_tao: p.nguoi_tao
+    }))), 'XUAT_NHAP_TON');
+    XLSX.writeFile(wb, `PHIEU_XNT_${todayIso()}.xlsx`);
+  } catch (err) {
+    showToast('Lỗi xuất Excel: ' + (err.message || err), 'error');
+  } finally {
+    setLoading(false);
+  }
 }
 
-function exportFullBackupExcel() {
+async function exportFullBackupExcel() {
   if (!canExcel()) return;
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.vatTu.map(v => ({
-    id: v.id, nhom_vat_tu: v.nhom_vat_tu, ten_vat_tu: v.ten_vat_tu, don_vi_tinh: v.don_vi_tinh,
-    ton_kho_dau_ky: v.ton_kho_dau_ky, tong_nhap: v.tong_nhap, tong_xuat: v.tong_xuat,
-    ton_kho_hien_tai: v.ton_kho_hien_tai, ton_kho_toi_thieu: v.ton_kho_toi_thieu ?? '', ghi_chu: v.ghi_chu
-  }))), 'VAT_TU');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.phieu.map(p => ({
-    id: p.id, loai_phieu: p.loai_phieu, nhom_vat_tu: p.nhom_vat_tu, ma_phieu: p.ma_phieu,
-    ngay_thuc_hien: p.ngay_thuc_hien, don_vi_cung_cap: p.don_vi_cung_cap,
-    file_chung_tu: p.file_chung_tu, ghi_chu: p.ghi_chu, ngay_tao: p.ngay_tao, nguoi_tao: p.nguoi_tao
-  }))), 'XUAT_NHAP_TON');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.ct.map(c => ({
-    id: c.id, xuat_nhap_ton_id: c.xuat_nhap_ton_id, ngay_thuc_hien: c.ngay_thuc_hien,
-    loai_phieu: c.loai_phieu, nhom_vat_tu: c.nhom_vat_tu, ten_vat_tu: c.ten_vat_tu,
-    vat_tu_id: c.vat_tu_id, so_luong_nhap: c.so_luong_nhap || '', so_luong_xuat: c.so_luong_xuat || '',
-    ghi_chu: c.ghi_chu, ngay_tao: c.ngay_tao, nguoi_tao: c.nguoi_tao,
-    'Đơn vị cung cấp': c.don_vi_cung_cap, 'Đơn vị tính': c.don_vi_tinh
-  }))), 'XUAT_NHAP_TON_CT');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.settings.map(s => ({
-    id: s.id, loai_danh_muc: s.loai_danh_muc, gia_tri: s.gia_tri
-  }))), 'CAI_DAT_CHUNG');
-  XLSX.writeFile(wb, `DATA_QUAN_LY_XUONG_TRUNG_TAM_BACKUP_${todayIso()}.xlsx`);
-  showToast('Đã xuất toàn bộ dữ liệu ra file Excel (4 sheet)!', 'success');
+  try {
+    setLoading(true, 'Đang xuất bản sao lưu tổng Excel (4 sheet)...');
+    await ensureXlsxLoaded();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.vatTu.map(v => ({
+      id: v.id, nhom_vat_tu: v.nhom_vat_tu, ten_vat_tu: v.ten_vat_tu, don_vi_tinh: v.don_vi_tinh,
+      ton_kho_dau_ky: v.ton_kho_dau_ky, tong_nhap: v.tong_nhap, tong_xuat: v.tong_xuat,
+      ton_kho_hien_tai: v.ton_kho_hien_tai, ton_kho_toi_thieu: v.ton_kho_toi_thieu ?? '', ghi_chu: v.ghi_chu
+    }))), 'VAT_TU');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.phieu.map(p => ({
+      id: p.id, loai_phieu: p.loai_phieu, nhom_vat_tu: p.nhom_vat_tu, ma_phieu: p.ma_phieu,
+      ngay_thuc_hien: p.ngay_thuc_hien, don_vi_cung_cap: p.don_vi_cung_cap,
+      file_chung_tu: p.file_chung_tu, ghi_chu: p.ghi_chu, ngay_tao: p.ngay_tao, nguoi_tao: p.nguoi_tao
+    }))), 'XUAT_NHAP_TON');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.ct.map(c => ({
+      id: c.id, xuat_nhap_ton_id: c.xuat_nhap_ton_id, ngay_thuc_hien: c.ngay_thuc_hien,
+      loai_phieu: c.loai_phieu, nhom_vat_tu: c.nhom_vat_tu, ten_vat_tu: c.ten_vat_tu,
+      vat_tu_id: c.vat_tu_id, so_luong_nhap: c.so_luong_nhap || '', so_luong_xuat: c.so_luong_xuat || '',
+      ghi_chu: c.ghi_chu, ngay_tao: c.ngay_tao, nguoi_tao: c.nguoi_tao,
+      'Đơn vị cung cấp': c.don_vi_cung_cap, 'Đơn vị tính': c.don_vi_tinh
+    }))), 'XUAT_NHAP_TON_CT');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.settings.map(s => ({
+      id: s.id, loai_danh_muc: s.loai_danh_muc, gia_tri: s.gia_tri
+    }))), 'CAI_DAT_CHUNG');
+    XLSX.writeFile(wb, `DATA_QUAN_LY_XUONG_TRUNG_TAM_BACKUP_${todayIso()}.xlsx`);
+    showToast('Đã xuất toàn bộ dữ liệu ra file Excel (4 sheet)!', 'success');
+  } catch (err) {
+    showToast('Lỗi xuất sao lưu: ' + (err.message || err), 'error');
+  } finally {
+    setLoading(false);
+  }
 }
 
 /* =========================================================================
