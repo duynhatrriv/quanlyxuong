@@ -1611,7 +1611,7 @@
     Đăng xuất
   </button>
   <div class="app-ver-foot">
-    <span>Phiên bản <b id="sidebarVerLbl">v3.1</b></span>
+    <span>Phiên bản <b id="sidebarVerLbl">v3.2</b></span>
     <a href="javascript:void(0)" onclick="hardReloadApp()" style="color:var(--teal); text-decoration:none; font-weight:700;">Cập nhật mới</a>
   </div>
 </aside>
@@ -2730,7 +2730,7 @@
    1. CẤU HÌNH SUPABASE (Admin có thể dán cố định 2 dòng dưới đây sau khi tạo dự án,
       hoặc nhập trực tiếp ngay trên màn hình đăng nhập lần đầu)
    ========================================================================= */
-const APP_VERSION = 'v3.1 (Khóa sổ cuối ngày & Ghi chú kiểm tra)';
+const APP_VERSION = 'v3.2 (Khóa theo ngày nhập • Tự do ngày XNT)';
 const DEFAULT_SUPABASE_URL = 'https://hyqtwbaybimqzxpwzkfb.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_VM26KOh1vT_KYuTdOX0-OA_uTBJ6Dm8';
 
@@ -3417,15 +3417,9 @@ function canDelete() { return isSupervisor() || !!(cloud.perm && cloud.perm.can_
 function canExcel() { return isSupervisor() || !!(cloud.perm && cloud.perm.can_export_excel); }
 
 function isVoucherSameDay(p) {
-  if (!p) return false;
-  const todayVN = todayIsoVN();
-  const effDay = toIsoDate(p.ngay_thuc_hien);
-  if (effDay !== todayVN) return false;
-  if (p.ngay_tao) {
-    const createDayVN = toIsoDateVN(p.ngay_tao);
-    if (createDayVN && createDayVN !== todayVN) return false;
-  }
-  return true;
+  // Chỉ khóa theo NGÀY NHẬP PHIẾU (ngay_tao theo giờ VN), KHÔNG khóa Ngày thực hiện (ngay_thuc_hien)
+  if (!p || !p.ngay_tao) return false;
+  return toIsoDateVN(p.ngay_tao) === todayIsoVN();
 }
 
 function canModifyVoucher(p) {
@@ -3510,7 +3504,7 @@ function applyPermissionsToUI() {
       const gTxt = grps.includes('*') ? 'Tất cả nhóm vật tư' : grps.join(', ');
       const rTxt = isManager()
         ? 'Quản lý xưởng (sửa mọi ngày & kiểm tra phiếu)'
-        : (edit ? 'Thủ kho / Nhân viên (chỉ tạo/sửa/xóa trong ngày hôm nay)' : 'Chế độ Chỉ xem');
+        : (edit ? 'Thủ kho / Nhân viên (tự do chọn ngày XNT • khóa sửa/xóa sau ngày nhập)' : 'Chế độ Chỉ xem');
       banner.classList.add('show');
       banner.innerHTML = `<span>👤 <b>${escHtml(dispName)}</b> • Phạm vi: <b>${escHtml(gTxt)}</b> • ${escHtml(rTxt)}</span>
         <button type="button" class="btn btn-sm" onclick="openAccountModal()">Tài khoản</button>`;
@@ -6029,7 +6023,7 @@ function renderPhieuView() {
               <div class="m-card-sub" style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:4px;">
                 ${getGroupBadgeHtml(p.nhom_vat_tu)}
                 <span>${lines.length} mặt hàng (Tổng: <b>${fmtNum(sumQ)}</b>)</span>
-                ${isLocked ? '<span class="lock-badge">🔒 Đã khóa sổ</span>' : '<span class="tag tag-teal">✎ Trong ngày</span>'}
+                ${isLocked ? '<span class="lock-badge">🔒 Đã khóa sổ</span>' : '<span class="tag tag-teal">✎ Nhập hôm nay</span>'}
                 ${getReviewBadgeHtml(p.review_status)}
               </div>
             </div>
@@ -6081,7 +6075,7 @@ function renderPhieuView() {
             <td class="wrap-cell">${preview}</td>
             <td>${fileCell}</td>
             <td class="wrap-cell">${noteCellHtml}</td>
-            <td style="font-size:11.5px; color:var(--muted);">${escHtml(p.nguoi_tao)}<br>${fmtDateTimeVN(p.ngay_tao)}<div style="margin-top:3px;">${isLocked ? '<span class="lock-badge">🔒 Đã khóa sổ</span>' : '<span class="tag tag-teal" style="font-size:10.5px;">✎ Trong ngày</span>'}</div></td>
+            <td style="font-size:11.5px; color:var(--muted);">${escHtml(p.nguoi_tao)}<br>${fmtDateTimeVN(p.ngay_tao)}<div style="margin-top:3px;">${isLocked ? '<span class="lock-badge">🔒 Đã khóa sổ</span>' : '<span class="tag tag-teal" style="font-size:10.5px;">✎ Nhập hôm nay</span>'}</div></td>
             <td style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${buildRowActionBtns(p)}</td>
           </tr>`;
         });
@@ -6314,7 +6308,7 @@ function openVoucherModal(phieuId = null, presetVtId = null) {
   const isEdit = !!(phieuId && state.phieuMap[phieuId]);
   const p = isEdit ? state.phieuMap[phieuId] : {};
   if (isEdit && !canModifyVoucher(p)) {
-    showToast('Phiếu đã qua ngày và tự khóa sổ. Hãy mở phiếu và gửi Ghi chú yêu cầu điều chỉnh lên Quản lý/Admin.', 'error');
+    showToast('Phiếu này được nhập từ ngày trước và đã tự khóa sổ. Hãy gửi Ghi chú yêu cầu điều chỉnh lên Quản lý/Admin.', 'error');
     openVoucherView(phieuId, true);
     return;
   }
@@ -6330,7 +6324,7 @@ function openVoucherModal(phieuId = null, presetVtId = null) {
   if (lockNotice) {
     if (!sup) {
       lockNotice.classList.add('show');
-      lockNotice.innerHTML = `<span>🔒 <b>Quy định khóa sổ:</b> Bạn chỉ được tạo, sửa, xóa phiếu trong ngày hôm nay (<b>${fmtDateVN(todayIsoVN())}</b>). Qua 00:00 ngày mai phiếu sẽ tự khóa; nếu phát hiện sai sót sau ngày này, vui lòng gửi <i>Ghi chú yêu cầu điều chỉnh</i> để Quản lý/Admin xử lý.</span>`;
+      lockNotice.innerHTML = `<span>🔒 <b>Quy định khóa sổ:</b> Bạn được <b>tự do chọn Ngày thực hiện</b> (gom nhiều ngày trước nhập bù đều được). Các phiếu nhập trong hôm nay (<b>${fmtDateVN(todayIsoVN())}</b>) được phép sửa/xóa đến hết 23:59 tối nay; qua 00:00 ngày mai sẽ tự khóa sổ.</span>`;
     } else {
       lockNotice.classList.remove('show');
       lockNotice.innerHTML = '';
@@ -6370,17 +6364,10 @@ function openVoucherModal(phieuId = null, presetVtId = null) {
   const ngayInp = document.getElementById('vNgay');
   const todayVN = todayIsoVN();
   ngayInp.value = isEdit ? p.ngay_thuc_hien : todayVN;
-  if (!sup) {
-    ngayInp.min = todayVN;
-    ngayInp.max = todayVN;
-    ngayInp.readOnly = true;
-    ngayInp.title = 'Thủ kho / Nhân viên chỉ được lập và sửa phiếu trong ngày hôm nay';
-  } else {
-    ngayInp.removeAttribute('min');
-    ngayInp.removeAttribute('max');
-    ngayInp.readOnly = false;
-    ngayInp.title = '';
-  }
+  ngayInp.removeAttribute('min');
+  ngayInp.removeAttribute('max');
+  ngayInp.readOnly = false;
+  ngayInp.title = 'Chọn ngày xuất/nhập kho thực tế (có thể nhập bù ngày trước)';
   document.getElementById('vDonVi').value = isEdit ? p.don_vi_cung_cap : '';
   syncDonViClearBtn();
   document.getElementById('vGhiChu').value = isEdit ? p.ghi_chu : '';
@@ -6453,16 +6440,9 @@ async function saveVoucherForm() {
   const fileUrl = toStr(document.getElementById('vFileUrl').value);
 
   if (!maPhieu || !ngay) { showToast('Vui lòng nhập Mã phiếu và Ngày thực hiện.', 'error'); return; }
-  if (!isSupervisor()) {
-    const todayVN = todayIsoVN();
-    if (ngay !== todayVN) {
-      showToast(`Bạn chỉ được lập/sửa phiếu trong ngày hôm nay (${fmtDateVN(todayVN)}).`, 'error');
-      return;
-    }
-    if (editId && !canModifyVoucher(state.phieuMap[editId])) {
-      showToast('Phiếu đã qua ngày và tự động khóa sổ. Vui lòng gửi Ghi chú yêu cầu điều chỉnh lên Quản lý/Admin.', 'error');
-      return;
-    }
+  if (!isSupervisor() && editId && !canModifyVoucher(state.phieuMap[editId])) {
+    showToast('Phiếu này được nhập từ ngày trước và đã tự khóa sổ. Vui lòng gửi Ghi chú yêu cầu điều chỉnh lên Quản lý/Admin.', 'error');
+    return;
   }
 
   // Kiểm tra trùng mã phiếu trước khi lưu
@@ -6674,9 +6654,9 @@ function openVoucherView(phieuId, focusReview = false) {
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:8px; background:var(--bg); padding:11px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
       <div><span style="font-size:11px; color:var(--muted);">LOẠI PHIẾU</span><div>${getTypeBadgeHtml(p.loai_phieu)}</div></div>
       <div><span style="font-size:11px; color:var(--muted);">NHÓM VẬT TƯ</span><div>${getGroupBadgeHtml(p.nhom_vat_tu)}</div></div>
-      <div><span style="font-size:11px; color:var(--muted);">NGÀY THỰC HIỆN</span><div><b>${fmtDateVN(p.ngay_thuc_hien)}</b> ${isLocked ? '<span class="lock-badge">🔒 Đã khóa</span>' : '<span class="tag tag-teal">Trong ngày</span>'}</div></div>
+      <div><span style="font-size:11px; color:var(--muted);">NGÀY THỰC HIỆN (XNT)</span><div><b>${fmtDateVN(p.ngay_thuc_hien)}</b></div></div>
       <div><span style="font-size:11px; color:var(--muted);">ĐƠN VỊ</span><div><b>${escHtml(p.don_vi_cung_cap || '—')}</b></div></div>
-      <div><span style="font-size:11px; color:var(--muted);">NGƯỜI TẠO</span><div>${escHtml(p.nguoi_tao || '—')}</div></div>
+      <div><span style="font-size:11px; color:var(--muted);">NGƯỜI NHẬP / NGÀY NHẬP</span><div>${escHtml(p.nguoi_tao || '—')} • <span style="font-size:12px;">${fmtDateTimeVN(p.ngay_tao)}</span> ${isLocked ? '<span class="lock-badge">🔒 Đã khóa sổ</span>' : '<span class="tag tag-teal">✎ Nhập hôm nay</span>'}</div></div>
       <div><span style="font-size:11px; color:var(--muted);">GHI CHÚ PHIẾU</span><div>${escHtml(p.ghi_chu || '—')}</div></div>
     </div>
     <div class="table-wrap">
@@ -6734,7 +6714,7 @@ async function submitVoucherReviewNote(phieuId, status) {
     });
     if (error) {
       if (/add_voucher_review_note|42883|PGRST202|Could not find the function/i.test(error.message || error.code || '')) {
-        throw new Error('Cần chạy tệp supabase_upgrade_v3_1.sql trong SQL Editor của Supabase trước khi dùng tính năng Ghi chú kiểm tra.');
+        throw new Error('Cần chạy tệp supabase_upgrade_v3_2.sql trong SQL Editor của Supabase trước khi dùng tính năng Ghi chú kiểm tra.');
       }
       throw error;
     }
