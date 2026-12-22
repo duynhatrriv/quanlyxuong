@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Xưởng TT">
 <title>Quản lý Xưởng Trung Tâm — NGUYỄN VĂN DUY NHẤT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -45,13 +48,19 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Be Vietnam Pro", "Segoe UI", Roboto, "Helvetica Neue", Tahoma, sans-serif;
     background: var(--bg);
     color: var(--text);
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.5;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
   }
   body.auth-locked { overflow: hidden !important; }
 
@@ -1505,9 +1514,9 @@
   }
   .qa-big-ico {
     width: 46px; height: 46px; border-radius: 13px; background: rgba(255, 255, 255, 0.2);
-    display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 900; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 700; flex-shrink: 0;
   }
-  .qa-big-title { font-size: 16px; font-weight: 800; line-height: 1.25; letter-spacing: 0.2px; }
+  .qa-big-title { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: 0.3px; }
   .qa-big-sub { font-size: 12.5px; opacity: 0.92; margin-top: 3px; font-weight: 500; }
 
   /* Home Quick Stock Search Bar */
@@ -1714,11 +1723,11 @@
       <span id="topbarAccountLbl" class="lbl-hide-mob">Online</span>
     </button>
     <button id="btnFontScale" class="icon-btn" onclick="toggleLargeText()" title="Bật/tắt Chữ lớn dễ đọc">
-      <span style="font-weight:900; font-size:13px;">A+</span>
+      <span style="font-weight:800; font-size:13px;">A+</span>
       <span class="lbl-hide-mob">Chữ lớn</span>
     </button>
     <button id="btnHelpTop" class="icon-btn" onclick="openQuickGuide()" title="Hướng dẫn sử dụng nhanh">
-      <span style="font-weight:900; font-size:14px;">?</span>
+      <span style="font-weight:800; font-size:14px;">?</span>
       <span class="lbl-hide-mob">Hướng dẫn</span>
     </button>
     <button id="topbarRefreshBtn" class="icon-btn" onclick="loadAllDataFromCloud(true)" title="Làm mới dữ liệu từ máy chủ">
@@ -1780,7 +1789,7 @@
     Đăng xuất
   </button>
   <div class="app-ver-foot">
-    <span>Phiên bản <b id="sidebarVerLbl">v3.3</b></span>
+    <span>Phiên bản <b id="sidebarVerLbl">v3.4</b></span>
     <a href="javascript:void(0)" onclick="hardReloadApp()" style="color:var(--teal); text-decoration:none; font-weight:700;">Cập nhật mới</a>
   </div>
 </aside>
@@ -2959,7 +2968,7 @@
    1. CẤU HÌNH SUPABASE (Admin có thể dán cố định 2 dòng dưới đây sau khi tạo dự án,
       hoặc nhập trực tiếp ngay trên màn hình đăng nhập lần đầu)
    ========================================================================= */
-const APP_VERSION = 'v3.3 (Giao diện tinh gọn • Dễ dùng & Chữ lớn)';
+const APP_VERSION = 'v3.4 (Font Be Vietnam Pro chuẩn tiếng Việt)';
 const DEFAULT_SUPABASE_URL = 'https://hyqtwbaybimqzxpwzkfb.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_VM26KOh1vT_KYuTdOX0-OA_uTBJ6Dm8';
 
@@ -4977,7 +4986,7 @@ const barValuePlugin = {
     const meta = chart.getDatasetMeta(dsIdx);
     if (!ds || !meta) return;
     ctx.save();
-    ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = '700 10.5px "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif';
     ctx.fillStyle = th.label;
     ctx.strokeStyle = th.bg;
     ctx.lineWidth = 3;
@@ -5039,7 +5048,7 @@ const dailyAvgLinePlugin = {
     const { ctx } = chart;
     ctx.save();
     const lbl = `--- TB: ${fmtBarShort(cfg.value)}${cfg.unitSuffix || '/kỳ'}`;
-    ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = '700 10.5px "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif';
     const tw = ctx.measureText(lbl).width + 12;
     const bx = right - tw - 2;
     const by = Math.max(2, top - 20);
@@ -5092,6 +5101,7 @@ function setChartChip(canvasId, selArr) {
 
 function mountChart(canvasId, builder) {
   if (typeof Chart === 'undefined') return;
+  Chart.defaults.font.family = '"Be Vietnam Pro", "Segoe UI", Roboto, sans-serif';
   chartBuilders[canvasId] = builder;
   if (charts[canvasId]) { charts[canvasId].destroy(); delete charts[canvasId]; }
   const cv = document.getElementById(canvasId);
@@ -7990,6 +8000,12 @@ function setupDropzone() {
 window.addEventListener('DOMContentLoaded', async () => {
   applyTheme(localStorage.getItem('xuong_theme') === 'dark', false);
   applyLargeText(localStorage.getItem('xuong_large_text') === '1');
+  // Tự động dọn Service Worker cũ nếu trình duyệt còn lưu nhầm ở đường dẫn /quanlyxuong
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => { if (r.scope && r.scope.includes('/quanlyxuong')) r.unregister(); });
+    }).catch(() => {});
+  }
   setupDropzone();
   readInviteParamsIfAny();
 
