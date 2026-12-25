@@ -1789,7 +1789,7 @@
     Đăng xuất
   </button>
   <div class="app-ver-foot">
-    <span>Phiên bản <b id="sidebarVerLbl">v3.5</b></span>
+    <span>Phiên bản <b id="sidebarVerLbl">v3.6</b></span>
     <a href="javascript:void(0)" onclick="hardReloadApp()" style="color:var(--teal); text-decoration:none; font-weight:700;">Cập nhật mới</a>
   </div>
 </aside>
@@ -2457,14 +2457,28 @@
       <div class="card-header">
         <div class="card-title">2. Nạp dữ liệu từ file Excel &amp; Xuất sao lưu tổng</div>
       </div>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-        Hỗ trợ nạp thẳng file <b>DATA_QUAN_LY_XUONG_TRUNG_TAM.xlsx</b> (tự đọc 4 sheet <code>VAT_TU</code>, <code>XUAT_NHAP_TON</code>, <code>XUAT_NHAP_TON_CT</code>, <code>CAI_DAT_CHUNG</code>, tự lọc dòng trống và đẩy toàn bộ lên Supabase).
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+        Hỗ trợ nạp thẳng file <b>DATA_QUAN_LY_XUONG_TRUNG_TAM.xlsx</b> tải từ AppSheet (tự đọc 4 sheet <code>VAT_TU</code>, <code>XUAT_NHAP_TON</code>, <code>XUAT_NHAP_TON_CT</code>, <code>CAI_DAT_CHUNG</code>, tự lọc dòng trống và đối soát khớp số tồn kho).
       </p>
+
+      <div style="display:flex; flex-direction:column; gap:7px; padding:11px 13px; margin-bottom:12px; border-radius:10px; background:var(--bg); border:1px solid var(--border);">
+        <div style="font-size:12px; font-weight:800; color:var(--text);">Chọn chế độ đồng bộ khi nạp file Excel:</div>
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px;">
+          <input type="radio" name="excelImportMode" id="impModeReplace" value="replace" checked style="margin-top:3px; accent-color:var(--teal); width:16px; height:16px;">
+          <span><b style="color:var(--teal);">🔄 Đồng bộ khớp 100% theo file Excel (Khuyên dùng khi đẩy từ AppSheet):</b> Tự động xóa bỏ các phiếu cũ, phiếu bị trùng mã hoặc đã xóa bên AppSheet trên Supabase để tồn kho khớp tuyệt đối với file Excel (giữ nguyên tài khoản phân quyền &amp; mục đánh dấu sao ★).</span>
+        </label>
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px;">
+          <input type="radio" name="excelImportMode" id="impModeMerge" value="merge" style="margin-top:3px; accent-color:var(--teal); width:16px; height:16px;">
+          <span><b>➕ Chỉ nạp bổ sung / Cập nhật đè theo ID:</b> Giữ nguyên toàn bộ các phiếu hiện có trên App, chỉ thêm mới hoặc cập nhật các dòng trùng mã ID trong file.</span>
+        </label>
+      </div>
+
       <div id="excelDropzone" class="dropzone" onclick="document.getElementById('excelInput').click()">
         <div style="font-size:15px; font-weight:800; color:var(--teal); margin-bottom:4px;">Bấm vào đây để chọn file Excel hoặc kéo thả vào khung này</div>
-        <div style="font-size:12px; color:var(--muted);">Nhận định dạng .xlsx / .xls — đồng bộ trực tiếp lên Supabase</div>
+        <div style="font-size:12px; color:var(--muted);">Nhận định dạng .xlsx / .xls — đồng bộ trực tiếp lên Supabase &amp; tự đối soát tồn kho</div>
       </div>
       <input type="file" id="excelInput" accept=".xlsx,.xls" style="display:none;" onchange="handleExcelImport(event)">
+      <div id="excelImportResultBox" style="display:none; margin-top:11px; padding:11px 13px; border-radius:10px; font-size:13px; line-height:1.5;"></div>
       <div style="display:flex; gap:9px; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="btn btn-purple" onclick="exportFullBackupExcel()">Xuất toàn bộ dữ liệu ra Excel (.xlsx)</button>
       </div>
@@ -2970,7 +2984,7 @@
    1. CẤU HÌNH SUPABASE (Admin có thể dán cố định 2 dòng dưới đây sau khi tạo dự án,
       hoặc nhập trực tiếp ngay trên màn hình đăng nhập lần đầu)
    ========================================================================= */
-const APP_VERSION = 'v3.5 (Thêm phân quyền Trưởng xưởng • Chỉ xem & Ghi chú sai số)';
+const APP_VERSION = 'v3.6 (Đồng bộ Excel chuẩn 100% AppSheet • Tự dọn phiếu trùng & Đối soát)';
 const DEFAULT_SUPABASE_URL = 'https://hyqtwbaybimqzxpwzkfb.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_VM26KOh1vT_KYuTdOX0-OA_uTBJ6Dm8';
 
@@ -7866,52 +7880,73 @@ async function upsertBatched(table, rows, batchSize = 250) {
   }
 }
 
+async function deleteByIdsBatched(table, ids, batchSize = 100) {
+  const unique = [...new Set((ids || []).map(toStr).filter(Boolean))];
+  for (let i = 0; i < unique.length; i += batchSize) {
+    const chunk = unique.slice(i, i + batchSize);
+    const { error } = await cloud.client.from(table).delete().in('id', chunk);
+    if (error) throw new Error(`Xóa dòng dư bảng ${table} (lô ${i}): ${error.message}`);
+  }
+  return unique.length;
+}
+
 async function handleExcelImport(ev) {
   const file = ev.target.files[0];
   ev.target.value = '';
   if (!file) return;
   if (!isAdmin()) { showToast('Chỉ Admin mới có quyền nạp dữ liệu Excel lên máy chủ.', 'error'); return; }
 
-  setLoading(true, `Đang nạp thư viện Excel & đọc file ${file.name}...`);
+  const isReplaceMode = (document.querySelector('input[name="excelImportMode"]:checked')?.value || 'replace') === 'replace';
+  const resBox = document.getElementById('excelImportResultBox');
+  if (resBox) resBox.style.display = 'none';
+
+  setLoading(true, `Đang nạp thư viện Excel & phân tích file ${file.name}...`);
   try {
     await ensureXlsxLoaded();
-    markLocalWrite();
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     const author = toStr(cloud.perm?.display_name) || cloud.user?.email || 'Admin';
-    const summary = [];
 
-    // 1. CAI_DAT_CHUNG
+    // BƯỚC 1: ĐỌC & KIỂM TRA TOÀN BỘ 4 SHEET TRONG BỘ NHỚ TRƯỚC KHI GHI LÊN SUPABASE
     const sCd = wb.SheetNames.find(n => normKey(n) === 'cai_dat_chung');
+    const cdRows = [];
     if (sCd) {
       const raw = XLSX.utils.sheet_to_json(wb.Sheets[sCd], { defval: '' });
-      const rows = raw.map((r, i) => ({
-        id: toStr(r.id) || `CD_${i + 1}`,
-        loai_danh_muc: toStr(r.loai_danh_muc),
-        gia_tri: toStr(r.gia_tri)
-      })).filter(r => r.loai_danh_muc && r.gia_tri);
-      if (rows.length) { await upsertBatched('cai_dat_chung', rows); summary.push(`Danh mục (${rows.length})`); }
+      const seen = new Set();
+      raw.forEach((r, i) => {
+        const id = toStr(r.id) || `CD_${i + 1}`;
+        const loai = toStr(r.loai_danh_muc);
+        const val = toStr(r.gia_tri);
+        if (!loai || !val || seen.has(id)) return;
+        seen.add(id);
+        cdRows.push({ id, loai_danh_muc: loai, gia_tri: val });
+      });
     }
 
-    // 2. VAT_TU
     const sVt = wb.SheetNames.find(n => normKey(n) === 'vat_tu');
+    const vtRows = [];
     const validVtIds = new Set();
+    const expectedVtStats = {};
     if (sVt) {
       const raw = XLSX.utils.sheet_to_json(wb.Sheets[sVt], { defval: '' });
       const seen = new Set();
-      const rows = [];
       raw.forEach(r => {
         const id = toStr(r.id);
         const ten = toStr(r.ten_vat_tu);
         if (!id || !ten || seen.has(id)) return;
         seen.add(id);
         validVtIds.add(id);
-        rows.push({
+        const dauKy = toNum(r.ton_kho_dau_ky) ?? 0;
+        const expIn = toNum(r.tong_nhap);
+        const expOut = toNum(r.tong_xuat);
+        const expTon = toNum(r.ton_kho_hien_tai);
+        expectedVtStats[id] = { ten, dauKy, expIn, expOut, expTon };
+        vtRows.push({
           id,
           nhom_vat_tu: toStr(r.nhom_vat_tu) || 'Sản phẩm',
           ten_vat_tu: ten,
           don_vi_tinh: toStr(r.don_vi_tinh),
-          ton_kho_dau_ky: toNum(r.ton_kho_dau_ky) ?? 0,
+          ton_kho_dau_ky: dauKy,
           ton_kho_toi_thieu: toNum(r.ton_kho_toi_thieu),
           ghi_chu: toStr(r.ghi_chu),
           ngay_tao: toIsoDateTime(r.ngay_tao),
@@ -7919,16 +7954,14 @@ async function handleExcelImport(ev) {
           updated_by: author
         });
       });
-      if (rows.length) { await upsertBatched('vat_tu', rows); summary.push(`Vật tư (${rows.length})`); }
     }
 
-    // 3. XUAT_NHAP_TON
     const sPh = wb.SheetNames.find(n => normKey(n) === 'xuat_nhap_ton');
+    const phRows = [];
     const validPhIds = new Set();
     if (sPh) {
       const raw = XLSX.utils.sheet_to_json(wb.Sheets[sPh], { defval: '' });
       const seen = new Set();
-      const rows = [];
       raw.forEach(r => {
         const id = toStr(r.id);
         const loai = toStr(r.loai_phieu);
@@ -7936,7 +7969,7 @@ async function handleExcelImport(ev) {
         if (!id || !['Nhập kho', 'Xuất kho'].includes(loai) || !ngay || seen.has(id)) return;
         seen.add(id);
         validPhIds.add(id);
-        rows.push({
+        phRows.push({
           id,
           loai_phieu: loai,
           nhom_vat_tu: toStr(r.nhom_vat_tu),
@@ -7950,15 +7983,14 @@ async function handleExcelImport(ev) {
           updated_by: author
         });
       });
-      if (rows.length) { await upsertBatched('xuat_nhap_ton', rows); summary.push(`Phiếu XNT (${rows.length})`); }
     }
 
-    // 4. XUAT_NHAP_TON_CT
     const sCt = wb.SheetNames.find(n => normKey(n) === 'xuat_nhap_ton_ct');
+    const ctRows = [];
+    const validCtIds = new Set();
     if (sCt) {
       const raw = XLSX.utils.sheet_to_json(wb.Sheets[sCt], { defval: '' });
       const seen = new Set();
-      const rows = [];
       raw.forEach(r => {
         const nm = {};
         Object.keys(r).forEach(k => { nm[normKey(k)] = r[k]; });
@@ -7970,7 +8002,8 @@ async function handleExcelImport(ev) {
         if (!id || !pid || !vid || !['Nhập kho', 'Xuất kho'].includes(loai) || !ngay || seen.has(id)) return;
         if (validPhIds.size && !validPhIds.has(pid)) return;
         seen.add(id);
-        rows.push({
+        validCtIds.add(id);
+        ctRows.push({
           id,
           xuat_nhap_ton_id: pid,
           ngay_thuc_hien: ngay,
@@ -7989,15 +8022,129 @@ async function handleExcelImport(ev) {
           updated_by: author
         });
       });
-      if (rows.length) { await upsertBatched('xuat_nhap_ton_ct', rows); summary.push(`Chi tiết (${rows.length})`); }
     }
 
-    if (!summary.length) {
+    if (!vtRows.length && !phRows.length && !ctRows.length && !cdRows.length) {
       showToast('Không tìm thấy sheet chuẩn (VAT_TU, XUAT_NHAP_TON, XUAT_NHAP_TON_CT) trong file!', 'error');
-    } else {
-      await loadAllDataFromCloud(false);
-      showToast('Nạp dữ liệu lên Supabase thành công: ' + summary.join(', '), 'success');
+      return;
     }
+
+    // BƯỚC 2: NẾU CHẾ ĐỘ ĐỒNG BỘ KHỚP 100%, TÍNH TRƯỚC CÁC BẢN GHI DƯ/TRÙNG TRÊN SUPABASE VÀ HỎI XÁC NHẬN
+    let staleCtIds = [], stalePhIds = [], staleVtIds = [];
+    if (isReplaceMode) {
+      setLoading(true, 'Đang đối chiếu dữ liệu hiện tại trên Supabase...');
+      const [dbCt, dbPh, dbVt] = await Promise.all([
+        ctRows.length ? fetchAllRowsPaginated('xuat_nhap_ton_ct', 'id', true) : Promise.resolve([]),
+        phRows.length ? fetchAllRowsPaginated('xuat_nhap_ton', 'id', true) : Promise.resolve([]),
+        vtRows.length ? fetchAllRowsPaginated('vat_tu', 'id', true) : Promise.resolve([])
+      ]);
+      if (ctRows.length) staleCtIds = dbCt.map(r => toStr(r.id)).filter(id => id && !validCtIds.has(id));
+      if (phRows.length) stalePhIds = dbPh.map(r => toStr(r.id)).filter(id => id && !validPhIds.has(id));
+      if (vtRows.length) staleVtIds = dbVt.map(r => toStr(r.id)).filter(id => id && !validVtIds.has(id));
+
+      const stalePhCodes = dbPh
+        .filter(r => stalePhIds.includes(toStr(r.id)))
+        .map(r => toStr(r.ma_phieu) || toStr(r.id));
+      const previewCodes = stalePhCodes.length
+        ? `\n• Mã phiếu dư/trùng sẽ dọn: ${stalePhCodes.slice(0, 10).join(', ')}${stalePhCodes.length > 10 ? ` (+${stalePhCodes.length - 10} phiếu)` : ''}`
+        : '';
+
+      setLoading(false);
+      const ok = confirm(
+        `XÁC NHẬN ĐỒNG BỘ KHỚP 100% THEO FILE "${file.name}"\n\n` +
+        `Dữ liệu trong file Excel:\n` +
+        `• Vật tư: ${vtRows.length} | Phiếu XNT: ${phRows.length} | Chi tiết: ${ctRows.length}\n\n` +
+        `Dữ liệu dư / trùng / đã xóa bên AppSheet trên Supabase sẽ được dọn sạch:\n` +
+        `• Xóa ${staleCtIds.length} dòng chi tiết dư\n` +
+        `• Xóa ${stalePhIds.length} phiếu XNT dư\n` +
+        `• Xóa ${staleVtIds.length} vật tư không còn trong file${previewCodes}\n\n` +
+        `(Tài khoản phân quyền & danh sách sao ★ được giữ nguyên)\nBạn có muốn tiến hành ngay không?`
+      );
+      if (!ok) {
+        showToast('Đã hủy nạp file Excel.', 'info');
+        return;
+      }
+      setLoading(true, 'Đang dọn dữ liệu dư & đồng bộ chuẩn lên Supabase...');
+    } else {
+      setLoading(true, 'Đang nạp bổ sung dữ liệu lên Supabase...');
+    }
+
+    // BƯỚC 3: THỰC THI GHI + DỌN RÁC THEO ĐÚNG THỨ TỰ KHÓA NGOẠI AN TOÀN
+    markLocalWrite();
+    const summary = [];
+    if (cdRows.length) {
+      await upsertBatched('cai_dat_chung', cdRows);
+      summary.push(`Danh mục (${cdRows.length})`);
+    }
+    if (vtRows.length) {
+      await upsertBatched('vat_tu', vtRows);
+      summary.push(`Vật tư (${vtRows.length})`);
+    }
+    if (isReplaceMode && staleCtIds.length) {
+      const nDelCt = await deleteByIdsBatched('xuat_nhap_ton_ct', staleCtIds);
+      summary.push(`Đã dọn ${nDelCt} dòng chi tiết dư`);
+    }
+    if (isReplaceMode && stalePhIds.length) {
+      const nDelPh = await deleteByIdsBatched('xuat_nhap_ton', stalePhIds);
+      summary.push(`Đã dọn ${nDelPh} phiếu dư`);
+    }
+    if (phRows.length) {
+      await upsertBatched('xuat_nhap_ton', phRows);
+      summary.push(`Phiếu XNT (${phRows.length})`);
+    }
+    if (ctRows.length) {
+      await upsertBatched('xuat_nhap_ton_ct', ctRows);
+      summary.push(`Chi tiết (${ctRows.length})`);
+    }
+    if (isReplaceMode && staleVtIds.length) {
+      try {
+        const nDelVt = await deleteByIdsBatched('vat_tu', staleVtIds);
+        if (nDelVt) summary.push(`Đã dọn ${nDelVt} vật tư dư`);
+      } catch (_) {}
+    }
+
+    // BƯỚC 4: TẢI LẠI TỪ CLOUD & ĐỐI SOÁT TỒN KHO 100% VỚI SHEET VAT_TU CỦA APPSHEET
+    setLoading(true, 'Đang tải lại dữ liệu & đối soát tồn kho với AppSheet...');
+    await loadAllDataFromCloud(false);
+
+    let reconcileHtml = '';
+    if (vtRows.length) {
+      const diffs = [];
+      let checkedCnt = 0;
+      Object.entries(expectedVtStats).forEach(([vid, ex]) => {
+        const v = state.vtMap[vid];
+        if (!v) return;
+        checkedCnt++;
+        const expIn = ex.expIn ?? 0;
+        const expOut = ex.expOut ?? 0;
+        const expTon = ex.expTon !== null ? ex.expTon : ex.dauKy;
+        if (Math.abs(v.tong_nhap - expIn) > 0.01 || Math.abs(v.tong_xuat - expOut) > 0.01 || Math.abs(v.ton_kho_hien_tai - expTon) > 0.01) {
+          diffs.push({
+            vid, ten: v.ten_vat_tu,
+            expTon, gotTon: v.ton_kho_hien_tai,
+            expIn, gotIn: v.tong_nhap,
+            expOut, gotOut: v.tong_xuat
+          });
+        }
+      });
+
+      if (!diffs.length) {
+        reconcileHtml = `<div style="color:var(--green); font-weight:800;">✅ ĐỐI SOÁT KHỚP 100% (${checkedCnt}/${checkedCnt} vật tư) — Tồn kho trên App đã giống tuyệt đối với file AppSheet!</div>`;
+      } else {
+        reconcileHtml = `<div style="color:var(--orange); font-weight:800; margin-bottom:4px;">⚠ Còn ${diffs.length}/${checkedCnt} vật tư chênh lệch giữa AppSheet và tổng chi tiết phiếu:</div>` +
+          diffs.slice(0, 8).map(d =>
+            `<div style="font-size:12px;">• <b>${escHtml(d.ten)}</b>: AppSheet = <b>${fmtNum(d.expTon)}</b> | App = <b>${fmtNum(d.gotTon)}</b> (Nhập: ${fmtNum(d.expIn)} vs ${fmtNum(d.gotIn)} • Xuất: ${fmtNum(d.expOut)} vs ${fmtNum(d.gotOut)})</div>`
+          ).join('');
+      }
+    }
+
+    if (resBox) {
+      resBox.style.display = 'block';
+      resBox.style.background = 'var(--teal-light)';
+      resBox.style.border = '1px solid var(--teal)';
+      resBox.innerHTML = `<div style="font-weight:700; margin-bottom:4px;">📥 Kết quả đồng bộ: ${escHtml(summary.join(' • '))}</div>${reconcileHtml}`;
+    }
+    showToast('Đồng bộ Excel lên Supabase thành công!', 'success');
   } catch (err) {
     console.error(err);
     showToast('Lỗi nạp Excel: ' + (err.message || err), 'error');
